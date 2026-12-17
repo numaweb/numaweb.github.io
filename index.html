@@ -85,8 +85,9 @@ a{color:var(--accent)}
 .pill{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:99px;background:var(--card);
   border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
-.estado{width:30px;height:34px;display:grid;place-items:center;border-radius:12px}
-.estado .dot{width:11px;height:11px;border-radius:50%;background:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.16)}
+.estado{height:32px;padding:0 11px 0 10px;display:flex;align-items:center;gap:7px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap}
+.estado .dot{flex:none}
+.estado .dot{width:8px;height:8px;border-radius:50%;background:var(--ing);box-shadow:0 0 0 3px var(--ing-bg)}
 .estado.pend .dot{background:#f97316;box-shadow:0 0 0 4px rgba(249,115,22,.18)}
 .estado.sync .dot{animation:pulse 1s infinite}
 .icon-btn.menu svg{stroke:var(--text)}
@@ -277,7 +278,13 @@ body.menu-open{overflow:hidden}
 .mi.on .mic{background:var(--accent);color:#fff}
 .mi b{display:block;font-size:15px;font-weight:650}
 .mi small{display:block;font-size:12.5px;color:var(--muted)}
-.drawer .ver{margin-top:auto}
+.drawer .ver{margin-top:14px}
+.dplan{margin-top:auto;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--k-hero-bd,var(--line))}
+.dplan b{display:block;font-size:15px}
+.dplan small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin:4px 0 12px}
+.dplan .primary{height:44px;font-size:14.5px;margin:0}
+.dplan.ok{border-color:var(--ing)} .dplan.ok small{margin-bottom:0}
+.dplan.fin{border-color:var(--gas)}
 /* Vistas */
 .vhead{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
 .vhead h2{margin:0;font-size:22px;letter-spacing:-.02em}
@@ -493,6 +500,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .t-mes .mpill.mas{background:var(--gas-bg);color:var(--gas)}
 .t-mes .mpill.menos{background:var(--ing-bg);color:var(--ing)}
 #main .t-mes .chart .bg{fill:rgba(127,127,127,.07)}
+#main .t-mes .chart .vacio{fill:var(--bar-muted)}
 #main .t-mes .chart .vl{font:600 9.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;fill:var(--muted)}
 #main .t-mes .chart .mb.sel .vl{fill:var(--text);font-weight:800;font-size:10.5px}
 #main .t-mes .chart .avg{stroke:var(--k-hero-lbl);stroke-dasharray:2 4;opacity:.55}
@@ -545,7 +553,7 @@ svg.i{width:20px;height:20px;flex:none;display:block}
   --k-card:#111114; --k-card-bd:rgba(255,255,255,.06);
   --k-shadow:none;
   --k-hero:radial-gradient(120% 100% at 100% 0%,rgba(56,189,248,.22),transparent 55%),#111114;
-  --k-hero-bd:rgba(56,189,248,.25); --k-hero-lbl:#7dd3fc; --k-h3:#bae6fd;
+  --k-hero-bd:rgba(56,189,248,.25); --k-hero-lbl:#7dd3fc; --k-h3:#bae6fd; --k-sec:#9ca3af;
   --k-mini:#1a1a1e; --k-mini-bd:transparent;
   --k-ic-bg:rgba(56,189,248,.12); --k-ic:#38bdf8; --k-seg:#1a1a1e; --k-seg-on:rgba(56,189,248,.16); --k-seg-on-tx:#7dd3fc;
   --k-sheet:linear-gradient(180deg,#121215,#0b0b0d); --k-sheet-bd:rgba(56,189,248,.28); --k-field:#17171b; --k-seg2:#0b0b0d; --k-chip-on-tx:#e0f2fe;
@@ -556,7 +564,7 @@ svg.i{width:20px;height:20px;flex:none;display:block}
   --k-card:linear-gradient(180deg,#ffffff,#fbfdff); --k-card-bd:rgba(56,189,248,.18);
   --k-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px rgba(14,116,144,.08);
   --k-hero:radial-gradient(110% 90% at 100% 0%,rgba(56,189,248,.28),transparent 60%),radial-gradient(80% 70% at 0% 100%,rgba(37,99,235,.10),transparent 60%),linear-gradient(180deg,#f0f9ff,#ffffff);
-  --k-hero-bd:rgba(56,189,248,.35); --k-hero-lbl:#0284c7; --k-h3:#0369a1;
+  --k-hero-bd:rgba(56,189,248,.35); --k-hero-lbl:#0284c7; --k-h3:#0369a1; --k-sec:#64748b;
   --k-mini:rgba(255,255,255,.75); --k-mini-bd:rgba(56,189,248,.16);
   --k-ic-bg:#e0f2fe; --k-ic:#0284c7; --k-seg:#eef6fc; --k-seg-on:#ffffff; --k-seg-on-tx:#0284c7;
   --k-sheet:linear-gradient(180deg,#ffffff,#f5faff); --k-sheet-bd:rgba(56,189,248,.35); --k-field:#ffffff; --k-seg2:#eef6fc; --k-chip-on-tx:#075985;
@@ -568,7 +576,7 @@ svg.i{width:20px;height:20px;flex:none;display:block}
   --k-card:linear-gradient(180deg,#ffffff,#fbfdff); --k-card-bd:rgba(56,189,248,.18);
   --k-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px rgba(14,116,144,.08);
   --k-hero:radial-gradient(110% 90% at 100% 0%,rgba(56,189,248,.28),transparent 60%),radial-gradient(80% 70% at 0% 100%,rgba(37,99,235,.10),transparent 60%),linear-gradient(180deg,#f0f9ff,#ffffff);
-  --k-hero-bd:rgba(56,189,248,.35); --k-hero-lbl:#0284c7; --k-h3:#0369a1;
+  --k-hero-bd:rgba(56,189,248,.35); --k-hero-lbl:#0284c7; --k-h3:#0369a1; --k-sec:#64748b;
   --k-mini:rgba(255,255,255,.75); --k-mini-bd:rgba(56,189,248,.16);
   --k-ic-bg:#e0f2fe; --k-ic:#0284c7; --k-seg:#eef6fc; --k-seg-on:#ffffff; --k-seg-on-tx:#0284c7;
   --k-sheet:linear-gradient(180deg,#ffffff,#f5faff); --k-sheet-bd:rgba(56,189,248,.35); --k-field:#ffffff; --k-seg2:#eef6fc; --k-chip-on-tx:#075985;
@@ -577,9 +585,9 @@ svg.i{width:20px;height:20px;flex:none;display:block}
   --bg:#f2f6fb;
 }
 #main .card{background:var(--k-card);border:1px solid var(--k-card-bd);border-radius:22px;box-shadow:var(--k-shadow)}
-#main .card h3{text-transform:uppercase;letter-spacing:.07em;font-size:12.5px;font-weight:700;color:var(--k-h3)}
+#main .card h3{text-transform:uppercase;letter-spacing:.07em;font-size:12.5px;font-weight:700;color:var(--k-sec)}
 #main .hero{background:var(--k-hero);border-color:var(--k-hero-bd)}
-.hero .lbl{font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--k-hero-lbl)}
+.hero .lbl{font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--k-sec)}
 .hero .big{font-size:44px;letter-spacing:-.045em}
 .hero .mini{background:var(--k-mini);border:1px solid var(--k-mini-bd);border-radius:16px}
 .ratio .bar{height:6px;border-radius:9px;background:var(--k-track)}
@@ -588,10 +596,11 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 #main .seg{background:var(--k-seg)}
 #main .seg button.on{background:var(--k-seg-on);color:var(--k-seg-on-tx)}
 .icon-btn{border-color:var(--k-card-bd)}
-.actions .bi,.actions .bg{background:var(--k-act);color:var(--k-act-tx);border:1px solid var(--k-act-bd);box-shadow:var(--k-act-sh)}
-.actions .bi svg{background:#16a34a;color:#fff;border-radius:10px}
-.actions .bg svg{background:#e11d48;color:#fff;border-radius:10px}
-.t-aho .tx small{text-transform:uppercase;letter-spacing:.07em;font-size:11.5px;font-weight:700;color:var(--k-h3)}
+.actions .bi,.actions .bg{color:#fff;border:0}
+.actions .bi{background:linear-gradient(135deg,#15803d,#22c55e);box-shadow:0 8px 22px rgba(34,197,94,.28)}
+.actions .bg{background:linear-gradient(135deg,#be123c,#f43f5e);box-shadow:0 8px 22px rgba(244,63,94,.28)}
+.actions .bi svg,.actions .bg svg{background:rgba(255,255,255,.22);color:#fff;border-radius:10px}
+.t-aho .tx small{text-transform:uppercase;letter-spacing:.07em;font-size:11.5px;font-weight:700;color:var(--k-sec)}
 @media (min-width:760px){ .hero .big{font-size:50px} }
 .acc{height:46px;background:var(--k-act);border:1px solid var(--k-act-bd);color:var(--k-act-tx);box-shadow:var(--k-act-sh)}
 .acc.i svg{background:#16a34a;color:#fff}.acc.g svg{background:#e11d48;color:#fff}
@@ -609,8 +618,13 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 #sheet .amount input{font-size:56px}
 #sheet[data-tipo=Gasto] .amount input{color:var(--gas)}
 #sheet .amount .mon,#sheet .amount > span{color:var(--k-hero-lbl)}
+#sheet[data-tipo=Gasto] .amount .mon,#sheet[data-tipo=Gasto] .amount > span{color:var(--gas)}
+#sheet[data-tipo=Ingreso] .amount .mon,#sheet[data-tipo=Ingreso] .amount > span{color:var(--ing)}
+#sheet[data-tipo=Gasto] #fGuardar{background:linear-gradient(135deg,#be123c,#f43f5e);box-shadow:0 10px 26px rgba(244,63,94,.3)}
+#sheet[data-tipo=Ingreso] #fGuardar{background:linear-gradient(135deg,#15803d,#22c55e);box-shadow:0 10px 26px rgba(34,197,94,.3)}
 #sheet .chip{background:var(--k-field);border:1px solid var(--k-card-bd);border-radius:14px}
 #sheet .chip.on{background:var(--k-seg-on);border-color:#38bdf8;color:var(--k-chip-on-tx)}
+#fCats .chip.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);color:var(--text)}
 #sheet .field{background:var(--k-field);border:1px solid var(--k-card-bd);border-radius:14px}
 #sheet .primary,.auth .primary{background:linear-gradient(135deg,#2563eb,#38bdf8);color:#fff;border-radius:16px;box-shadow:0 10px 26px rgba(56,189,248,.3)}
 /* Pantalla de entrada */
@@ -648,7 +662,7 @@ window.addEventListener('load',function(){setTimeout(fin,Math.max(0,700-(Date.no
       <button class="acc i" data-act="nuevo" data-tipo="Ingreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ingreso</button>
       <button class="acc g" data-act="nuevo" data-tipo="Gasto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>Gasto</button>
     </div>
-    <button id="estado" class="estado" data-act="sync" aria-label="Estado"><i class="dot"></i></button>
+    <button id="estado" class="estado" data-act="sync" aria-label="Estado"><i class="dot"></i><span class="et"></span></button>
     <button class="icon-btn menu" data-act="menu" aria-label="Menú">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
@@ -733,14 +747,14 @@ function ico(nombre, extra=''){
 /* Ícono y color de cada categoría (por nombre; las que cree cada usuario usan "puntos") */
 const CAT_ESTILO = {
   // 12 colores bien distintos entre sí (verificados: ningún par se confunde a simple vista)
-  'alquiler':['casa','#2563eb'], 'supermercado':['carrito','#16a34a'], 'comida afuera':['cubiertos','#f97316'],
+  'alquiler':['casa','#4338ca'], 'supermercado':['carrito','#16a34a'], 'comida afuera':['cubiertos','#f97316'],
   'transporte':['colectivo','#06b6d4'], 'servicios':['rayo','#facc15'], 'salud':['salud','#e11d48'], 'salidas':['copa','#f472b6'],
   'ropa':['remera','#a78bfa'], 'educacion':['libro','#a16207'], 'suscripciones':['pantalla','#c026d3'], 'regalos':['regalo','#84cc16'], 'prestamos':['banco','#0d9488'],
   'otros':['puntos','#64748b'],
-  'sueldo':['maletin','#2563eb'], 'extra':['sube','#16a34a'], 'ventas':['etiqueta','#f97316'], 'reintegro':['vuelta','#06b6d4'], 'regalo':['regalo','#f472b6'],
+  'sueldo':['maletin','#4338ca'], 'extra':['sube','#16a34a'], 'ventas':['etiqueta','#f97316'], 'reintegro':['vuelta','#06b6d4'], 'regalo':['regalo','#f472b6'],
 };
 // Categorías que cree cada usuario: color fijo según el nombre, de la misma paleta
-const PALETA_EXTRA = ['#2563eb','#16a34a','#f97316','#06b6d4','#facc15','#e11d48','#f472b6','#a78bfa','#a16207','#c026d3','#84cc16'];
+const PALETA_EXTRA = ['#4338ca','#16a34a','#f97316','#06b6d4','#facc15','#e11d48','#f472b6','#a78bfa','#a16207','#c026d3','#84cc16'];
 function estiloCat(nombre, iconoGuardado){
   const k = sinAcentos(String(nombre || '')).toLowerCase().trim();
   if (CAT_ESTILO[k]) return {icono: CAT_ESTILO[k][0], color: CAT_ESTILO[k][1]};
@@ -1489,6 +1503,8 @@ function renderEstado(){
   const el = $('#estado');
   el.className = 'estado ' + (ok ? 'ok' : 'pend') + (syncing ? ' sync' : '');
   el.title = txt; el.setAttribute('aria-label', 'Estado: ' + txt);
+  const corto = modo === 'demo' ? 'Demo' : syncing ? 'Guardando…' : !navigator.onLine ? 'Sin conexión' : (lastError || n) ? `${n || ''} sin enviar`.trim() : 'Al día';
+  const et = el.querySelector('.et'); if (et) et.textContent = corto;
 }
 
 
@@ -1517,7 +1533,7 @@ function graficoMensual(todos){
     barras += `<g class="mb ${sel ? 'sel' : ''}" data-act="mesir" data-y="${meses[i].getFullYear()}" data-m="${meses[i].getMonth()}" role="button" aria-label="${esc(etiquetaMes(meses[i]))}: ${money(v)}">
       <title>${esc(etiquetaMes(meses[i]))}: ${money(v)}</title>
       <rect x="${i * paso}" y="0" width="${paso}" height="${H}" fill="transparent"/>
-      <rect x="${x}" y="${top - 6}" width="${bw}" height="${base - top + 6}" rx="${rr}" class="bg"/>
+      ${v ? `<rect x="${x}" y="${top - 6}" width="${bw}" height="${base - top + 6}" rx="${rr}" class="bg"/>` : `<rect x="${x + bw / 2 - 8}" y="${base - 2}" width="16" height="3" rx="1.5" class="vacio"/>`}
       ${h ? `<path d="M${x} ${base} V${base - h + r} Q${x} ${base - h} ${x + r} ${base - h} H${x + bw - r} Q${x + bw} ${base - h} ${x + bw} ${base - h + r} V${base} Z" class="bar"/>` : ''}
       ${v ? `<text x="${x + bw / 2}" y="${base - h - 6}" text-anchor="middle" class="vl">${plataCorta(v)}</text>` : ''}
       <text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" class="ml">${cap(mes)}</text></g>`;
@@ -1550,7 +1566,7 @@ function graficoCategorias(arr, tot){
   const sel = ui.catSel && segs.find(x => x.n === ui.catSel);
   const centro = sel
     ? `<text x="60" y="55" class="dc1">${esc(sel.n.length > 13 ? sel.n.slice(0, 12) + '…' : sel.n)}</text><text x="60" y="71" class="dc2">${plataCorta(sel.v)}</text><text x="60" y="83" class="dc3">${Math.round(sel.v / tot * 100)}%</text>`
-    : `<text x="60" y="66" class="dc2" data-cuenta="${tot}" data-corto="1">${plataCorta(tot)}</text>`;
+    : `<text x="60" y="56" class="dc1">${ui.catTipo === 'Ingreso' ? 'Ingresos' : 'Gastos'}</text><text x="60" y="72" class="dc2" data-cuenta="${tot}" data-corto="1">${plataCorta(tot)}</text>`;
   // Al costado: las 5 principales y el resto juntas en "Otras"
   const MAXL = 5, resto = segs.slice(MAXL), vResto = resto.reduce((a, b) => a + b.v, 0);
   const fila = (n, v, color, act) => `<button type="button" class="lr${act && ui.catSel && ui.catSel !== n ? ' dim' : ''}" ${act ? `data-act="catsel" data-n="${esc(n)}"` : 'tabindex="-1"'}>
@@ -1584,8 +1600,9 @@ function tarjetaAhorro(){
   return `<div class="card t-aho" data-act="ahover">
     <div class="r"><span class="ic">${ico('alcancia')}</span>
       <div class="tx"><small>Ahorros</small><b class="num" data-cuenta="${t}">${money(t)}</b></div>
-      <button class="bt" data-act="ahonuevo" data-t="Sacar" aria-label="Sacar del ahorro">−</button>
+      ${t > 0 ? '<button class="bt" data-act="ahonuevo" data-t="Sacar" aria-label="Sacar del ahorro">−</button>' : ''}
       <button class="bt" data-act="ahonuevo" data-t="Guardar" aria-label="Guardar en el ahorro">+</button></div>
+    ${t <= 0 && !detalle ? '<div class="mt"><span>Tocá <b style="color:var(--celeste)">+</b> para guardar plata y verla crecer acá.</span></div>' : ''}
     ${detalle ? `<div class="frs">${fs.slice(0, 4).map(fila).join('')}${fs.length > 4 ? `<div class="fr"><span class="n">y ${fs.length - 4} más</span></div>` : ''}</div>` : ''}
   </div>`;
 }
@@ -1656,7 +1673,7 @@ function renderPanel(){
     <div class="month">
       <button data-act="mes" data-d="-1" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
       <b>${etiquetaMes(ui.mes)}</b>
-      <button data-act="mes" data-d="1" ${esMesActual ? 'disabled' : ''} aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button data-act="mes" data-d="1" ${esMesActual ? 'disabled style="visibility:hidden"' : ''} aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     ${revisarHtml}
     <div class="tablero">
@@ -1719,7 +1736,17 @@ function pintarMenu(){
       ${it('fijos', 'repetir', 'Fijos', 'Sueldo, alquiler, suscripciones…')}
       <button class="mi" data-act="ajustes"><span class="mic">${ico('ajustes')}</span><span><b>Ajustes</b><small>Cuenta, atajo de Siri, privacidad</small></span></button>
     </nav>
+    ${tarjetaPlanMenu()}
     <p class="ver">Creado por <b class="firma">Dylan Villalba</b></p>`;
+}
+function tarjetaPlanMenu(){
+  if (modo === 'demo') return `<div class="dplan"><b>Estás probando Numa</b><small>Creá tu cuenta gratis para guardar tus datos y usar los atajos.</small>
+    <button class="primary" data-act="salirdemo">Crear mi cuenta</button></div>`;
+  const ep = estadoPlan();
+  if (ep.premium) return `<div class="dplan ok"><b>Numa Premium</b><small>Tus atajos funcionan sin límite.</small></div>`;
+  return `<div class="dplan ${ep.dias > 0 ? '' : 'fin'}"><b>${ep.dias > 0 ? `Prueba gratis: ${ep.dias === 1 ? 'queda 1 día' : `quedan ${ep.dias} días`}` : 'Tu prueba terminó'}</b>
+    <small>${ep.dias > 0 ? 'Después podés seguir con Numa Premium.' : 'Activá Premium para seguir usando los atajos.'}</small>
+    <button class="primary" data-act="premium">Activar Premium</button></div>`;
 }
 function abrirMenu(){ pintarMenu(); document.body.classList.add('menu-open'); }
 function cerrarMenu(){ document.body.classList.remove('menu-open'); }
@@ -2385,12 +2412,11 @@ function abrirDetalle(id){
       <div style="color:var(--muted);margin-top:4px">${esc(m.categoria)}</div>
     </div>
     <div class="card" style="padding:4px 16px">
-      <div class="kv"><span>Tipo</span><b>${esc(m.tipo)}</b></div>
       <div class="kv"><span>Fecha</span><b>${esc(cap(d.toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})))} · ${hora(d)}</b></div>
       <div class="kv"><span>Medio</span><b>${esc(m.medio === 'Tarjeta' ? (tarjetaPorId(m.tarjeta)?.nombre || 'Tarjeta') : m.medio)}</b></div>
       ${m.nota ? `<div class="kv"><span>Nota</span><b>${esc(m.nota)}</b></div>` : ''}
-      <div class="kv"><span>Cargado desde</span><b>${m.origen === 'Atajo' ? 'Atajo de iPhone' : 'App'}</b></div>
-      <div class="kv"><span>Estado</span><b style="color:${m.pendiente ? 'var(--warn)' : 'var(--ing)'}">${m.pendiente ? 'Pendiente de envío' : (modo === 'demo' ? 'Demo' : 'Guardado')}</b></div>
+      ${m.origen === 'Atajo' ? '<div class="kv"><span>Cargado desde</span><b>Atajo de iPhone</b></div>' : ''}
+      ${m.pendiente ? '<div class="kv"><span>Estado</span><b style="color:var(--warn)">Pendiente de envío</b></div>' : ''}
     </div>
     <button class="primary" id="dEditar">Editar</button>
     <button class="danger" id="dBorrar">Eliminar movimiento</button>
