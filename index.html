@@ -1359,9 +1359,9 @@ function pasosTour(){
     {sel: '.t-cat .donut', t: 'En qué se te va la plata', d: 'Tus gastos por categoría. Tocá una porción o una fila para ver solo esa.'},
     {sel: '.t-aho', t: 'Ahorro', d: 'Con + separás plata para ahorrar y con − la sacás. No cuenta como gasto. Tocá la tarjeta para crear varios ahorros (vacaciones, auto…) con su meta.'},
     {sel: pc ? '.top-acc' : '.actions .in', t: 'Cargar en segundos', d: 'Tocá Ingreso o Gasto, poné el monto y listo.' + (CON_DOLARES ? ' Tocá el $ para cargarlo en dólares.' : '') + ' Funciona aunque no tengas señal.'},
-    {sel: '#estado', t: 'Todo guardado', d: 'Punto celeste: todo está guardado en tu cuenta. Naranja: hay algo esperando internet y se manda solo.'},
+    {sel: '#estado', t: 'Todo guardado', d: '“Al día” quiere decir que todo está guardado en tu cuenta. Si dice “sin enviar”, hay algo esperando internet y se manda solo.'},
     {sel: pc ? '.drawer' : '.icon-btn.menu', t: 'Menú', d: 'Acá están todos tus movimientos, los gastos fijos y préstamos que se cargan solos cada mes, y Ajustes.'},
-    {t: 'Anotá con Siri', d: 'En Ajustes podés instalar el atajo “Anotar en Numa” y decir “Oye Siri, anotar en Numa” para cargar sin abrir la app. Los atajos son gratis los primeros 14 días.'},
+    {t: 'Cargá con Siri', d: 'En Ajustes podés instalar los atajos Ingreso y Gasto y decir “Oye Siri, gasto” para cargar sin abrir la app. Los atajos son gratis los primeros 14 días.'},
     {t: 'Botones en la barra de arriba', d: 'También podés tener Ingreso y Gasto en el Centro de control del iPhone: instalalos desde Ajustes, bajá la barra, tocá + › Agregar un control › Atajo y elegí cada uno.', fin: true},
   ];
 }
@@ -1428,7 +1428,7 @@ function renderAuth(){
   } else {
     cuerpo = `
       ${v === 'registro' ? `<div class="feat">
-        <div><i>${ico('micro')}</i>Anotá con Siri: “gasté 3500 en el súper”</div>
+        <div><i>${ico('micro')}</i>Cargá con Siri: “Oye Siri, gasto”</div>
         <div><i>${ico('sinred')}</i>Funciona sin señal y se sincroniza solo</div>
         <div><i>${ico('candado')}</i>Solo vos ves tus movimientos</div></div>` : ''}
       <form id="aForm" novalidate>
@@ -2463,13 +2463,12 @@ function abrirAjustes(){
         <div class="guia" style="margin-top:12px">
           <div class="gp"><i>1</i><div><b>Instalalos</b><small>Tocá cada botón de abajo y después <b>Agregar atajo</b>. Se hace una sola vez.</small></div></div>
           <div class="gp"><i>2</i><div><b>Conectalos</b><small>Tocá <b>Conectar atajos</b>. Una sola vez, sin copiar nada.</small></div></div>
-          <div class="gp"><i>3</i><div><b>Usalos</b><small><b>Con Siri:</b> decí “Oye Siri, anotar en Numa” y después “gasté 3500 en el súper”.<br><b>Sin hablar:</b> tocá Ingreso o Gasto en el Centro de control y elegí monto, categoría y medio.</small></div></div>
+          <div class="gp"><i>3</i><div><b>Usalos</b><small><b>Con Siri:</b> decí “Oye Siri, gasto” u “Oye Siri, ingreso”, poné el monto y elegí categoría y medio.<br><b>Sin hablar:</b> tocá Ingreso o Gasto en el Centro de control y elegí monto, categoría y medio.</small></div></div>
         </div>
 
-        <button class="primary" data-act="atajo" data-f="Anotar en Numa.shortcut">Instalar “Anotar en Numa” (Siri)</button>
         <div class="btnrow"><button class="ghost" data-act="atajo" data-f="Ingreso.shortcut" style="display:flex;align-items:center;justify-content:center;gap:7px"><span style="color:var(--ing)">${ico('arriba')}</span>Ingreso</button>
           <button class="ghost" data-act="atajo" data-f="Gasto.shortcut" style="display:flex;align-items:center;justify-content:center;gap:7px"><span style="color:var(--gas)">${ico('abajo')}</span>Gasto</button></div>
-        <button class="primary" style="background:var(--ing);color:var(--on-ing)" data-act="conectar" data-n="Anotar en Numa">Conectar atajos</button>
+        <button class="primary" style="background:var(--ing);color:var(--on-ing)" data-act="conectar" data-n="Gasto">Conectar atajos</button>
 
         <div style="font-size:12.5px;color:var(--muted);margin-top:10px"><b>Botones en el Centro de control</b> (iOS 18 o posterior): deslizá desde arriba a la derecha, tocá <b>+</b> &gt; <b>Agregar un control</b> &gt; <b>Atajo</b> y elegí “Ingreso”. Repetí con “Gasto”.<br><b>Sin internet:</b> lo que anotes queda en el iPhone y se manda solo la próxima vez que uses un atajo con conexión.</div>
         <button class="ghost" data-act="atajo" data-f="Sincronizar Numa.shortcut">Instalar “Sincronizar Numa” (opcional)</button>
