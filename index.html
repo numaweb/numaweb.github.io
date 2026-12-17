@@ -279,6 +279,13 @@ body.menu-open{overflow:hidden}
 .mi b{display:block;font-size:15px;font-weight:650}
 .mi small{display:block;font-size:12.5px;color:var(--muted)}
 .drawer .ver{margin-top:14px}
+.instalar{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px!important;margin-bottom:12px;position:relative}
+.instalar .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(56,189,248,.14);color:var(--celeste);flex:none}
+.instalar .tx{flex:1;min-width:0}.instalar .tx b{display:block;font-size:14.5px}.instalar .tx small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
+.instalar .primary{width:auto;height:38px;padding:0 16px;margin:0;font-size:14px;border-radius:12px;flex:none}
+.instalar .x{position:absolute;top:4px;right:6px;font-size:11px;color:var(--faint);padding:4px}
+.recor-hora{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14.5px}
+.recor-hora input{background:transparent;border:0;color:var(--text);font:600 16px inherit;text-align:right}
 .dplan{margin-top:auto;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--k-hero-bd,var(--line))}
 .dplan b{display:block;font-size:15px}
 .dplan small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin:4px 0 12px}
@@ -740,6 +747,7 @@ const ICONS = {
   cerrar:'<path d="M18 6 6 18M6 6l12 12"/>',
   calendario:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   abajo:'<path d="m7 7 10 10"/><path d="M17 7v10H7"/>',
+  descarga:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/>',
 };
 function ico(nombre, extra=''){
   return `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${ICONS[nombre] || ICONS.puntos}</svg>`;
@@ -1329,6 +1337,8 @@ function salirDemo(){ LS.del('numa_demo'); LS.del('numa_modo'); D = vacio(); mod
 /* =====================================================================
    Pantallas
    ===================================================================== */
+/* Accesos directos del ícono (Android): ?nuevo=Gasto abre directo el formulario */
+let nuevoPendiente = (p => ['Ingreso', 'Gasto'].includes(p) ? p : null)(new URLSearchParams(location.search).get('nuevo'));
 function render(){
   const enApp = modo === 'app' || modo === 'demo';
   document.body.classList.toggle('en-app', enApp);
@@ -1343,6 +1353,7 @@ function render(){
   if (ui.vista === 'movimientos') return renderMovimientos();
   if (ui.vista === 'fijos') return renderFijos();
   renderPanel();
+  if (nuevoPendiente) { const t = nuevoPendiente; nuevoPendiente = null; history.replaceState(null, '', location.pathname); setTimeout(() => abrirForm(t), 250); return; }
   if (!LS.get('numa_tour_v1', false) && !tourActivo) { tourActivo = true; setTimeout(iniciarTour, Math.max(600, animHasta - Date.now() + 200)); }
 }
 
@@ -1674,6 +1685,7 @@ function renderPanel(){
       <b>${etiquetaMes(ui.mes)}</b>
       <button data-act="mes" data-d="1" ${esMesActual ? 'disabled style="visibility:hidden"' : ''} aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
+    ${bannerInstalar()}
     ${revisarHtml}
     <div class="tablero">
     <div class="card hero t-hero">
@@ -2481,6 +2493,10 @@ function abrirAjustes(){
     ${CON_DOLARES ? `<div class="lbl2">Dólar para convertir</div>
     <div class="seg big">${DOLAR_TIPOS.map(([v, t]) => `<button class="${tipoDolar() === v ? 'on' : ''}" data-act="dolartipo" data-t="${v}">${t}</button>`).join('')}</div>
     <p class="msg" style="color:var(--muted)">${cotiz() ? `Hoy: ${money(cotiz())} (venta) · actualizado ${esc(new Date(DOLAR.fecha).toLocaleString('es-AR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))}` : 'Se actualiza solo cuando hay internet.'} Tocá <b>$</b> al cargar un monto para pasarlo a US$.</p>` : ''}
+    ${RECORDATORIO_LISTO ? `<div class="lbl2">Recordatorio diario</div>
+    <div class="seg big"><button class="${recordatorio().on ? '' : 'on'}" data-act="recor" data-v="0">Apagado</button><button class="${recordatorio().on ? 'on' : ''}" data-act="recor" data-v="1">Activado</button></div>
+    ${recordatorio().on ? `<label class="recor-hora"><span>Avisarme a las</span><input type="time" id="recHora" value="${esc(recordatorio().hora)}"></label>` : ''}
+    <p class="msg" style="color:var(--muted)">${recordatorio().on ? 'Te llega “¿Cargaste tus gastos de hoy?” todos los días a esa hora.' : 'Una notificación por día para que no te olvides de cargar tus gastos.'}</p>` : ''}
     <div class="lbl2">Apariencia</div>
     <div class="seg big">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([v, t]) =>
       `<button class="${temaActual() === v ? 'on' : ''}" data-act="tema" data-t="${v}">${t}</button>`).join('')}</div>
@@ -2580,6 +2596,9 @@ document.addEventListener('click', e => {
   else if (a === 'ajustes') { cerrarMenu(); abrirAjustes(); }
   else if (a === 'menu') abrirMenu();
   else if (a === 'verguia') { cerrarSheet(); cerrarMenu && cerrarMenu(); ui.vista = 'panel'; LS.set('numa_tour_v1', false); tourActivo = false; render(); }
+  else if (a === 'instalar') instalarApp();
+  else if (a === 'instalarno') { LS.set('numa_instalar_no', true); render(); }
+  else if (a === 'recor') activarRecordatorio(b.dataset.v === '1');
   else if (a === 'dolares') { CON_DOLARES = b.dataset.v === '1'; LS.set('numa_dolares', CON_DOLARES); if (CON_DOLARES) actualizarDolar(true).then(() => abrirAjustes()); abrirAjustes(); render(); }
   else if (a === 'dolartipo') { LS.set('numa_dolar_tipo', b.dataset.t); DOLAR = null; actualizarDolar(true).then(() => abrirAjustes()); abrirAjustes(); }
   else if (a === 'tema') { aplicarTema(b.dataset.t); abrirAjustes(); }
@@ -2692,6 +2711,46 @@ async function iniciar(){
 iniciar();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- Instalar la app (Android: botón directo · iPhone: cómo hacerlo) ---------- */
+var pedidoInstalar = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (modo === 'app' || modo === 'demo') render(); });
+addEventListener('appinstalled', () => { pedidoInstalar = null; LS.set('numa_instalar_no', true); render(); });
+function bannerInstalar(){
+  const instalada = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (instalada || LS.get('numa_instalar_no', false)) return '';
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  if (!pedidoInstalar && !ios) return '';
+  return `<div class="card instalar"><span class="ic">${ico('descarga')}</span>
+    <div class="tx"><b>Instalá Numa en tu celular</b><small>${pedidoInstalar ? 'Queda como una app más, con su ícono, y abre más rápido.' : 'Tocá Compartir y después “Agregar a inicio”.'}</small></div>
+    ${pedidoInstalar ? '<button class="primary" data-act="instalar">Instalar</button>' : ''}
+    <button class="x" data-act="instalarno" aria-label="No mostrar más">✕</button></div>`;
+}
+async function instalarApp(){
+  if (!pedidoInstalar) return;
+  pedidoInstalar.prompt();
+  const r = await pedidoInstalar.userChoice.catch(() => null);
+  if (r && r.outcome === 'accepted') LS.set('numa_instalar_no', true);
+  pedidoInstalar = null; render();
+}
+
+/* ---------- Recordatorio diario ---------- */
+var RECORDATORIO_LISTO = false;   // se activa cuando el servidor mande el aviso diario
+function recordatorio(){ return ({on: false, hora: '21:00', ...(LS.get('numa_recordatorio', null) || {})}); }
+async function activarRecordatorio(on){
+  const rc = recordatorio();
+  if (on) {
+    if (!('Notification' in window)) { toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Primero agregá Numa a tu pantalla de inicio' : 'Este navegador no permite notificaciones'); return; }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast('Necesitás permitir las notificaciones'); return; }
+    const reg = await navigator.serviceWorker?.ready.catch(() => null);
+    reg?.showNotification('Numa', {body: 'Listo, te vamos a avisar todos los días.', icon: 'icon-192.png', badge: 'icon-192.png'});
+  }
+  LS.set('numa_recordatorio', {...rc, on}); abrirAjustes();
+}
+document.addEventListener('change', e => {
+  if (e.target.id === 'recHora') { LS.set('numa_recordatorio', {...recordatorio(), hora: e.target.value || '21:00'}); abrirAjustes(); }
+});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
 </body>
