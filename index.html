@@ -99,10 +99,10 @@ a{color:var(--accent)}
 
 /* Month nav */
 .month{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
-.month b{font-size:15px;font-weight:650}
-.month button{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+.month b{font-size:16px;font-weight:700}
+.month button{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--text);background:var(--card);border:1px solid var(--line)}
 .month button:disabled{opacity:.25}
-.month svg{width:18px;height:18px}
+.month svg{width:20px;height:20px}
 
 /* Cards */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px}
@@ -181,7 +181,7 @@ a{color:var(--accent)}
 
 /* Bottom actions */
 .actions{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px max(16px, env(safe-area-inset-right, 0px)) calc(var(--safe-b) + 12px) max(16px, env(safe-area-inset-left, 0px));
-  background:linear-gradient(to top,var(--bg) 62%,transparent)}
+  padding-top:34px;background:linear-gradient(to top,var(--bg) 58%,color-mix(in srgb,var(--bg) 80%,transparent) 78%,transparent)}
 .actions .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actions button{height:56px;border-radius:18px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;
   box-shadow:var(--shadow);transition:transform .12s}
@@ -344,7 +344,7 @@ body.menu-open{overflow:hidden}
 /* Guía de bienvenida */
 #tour{position:fixed;inset:0;z-index:90}
 .tour-hole{position:fixed;border-radius:22px;box-shadow:0 0 0 9999px rgba(3,7,18,.72);transition:all .35s cubic-bezier(.2,.9,.25,1);pointer-events:none;outline:2px solid rgba(125,211,252,.9);outline-offset:0}
-.tour-card{position:fixed;left:0;right:0;margin:0 auto;width:min(360px,calc(100vw - 32px));background:var(--card);color:var(--text);border:1px solid var(--line);
+.tour-card{position:fixed;z-index:2;left:0;right:0;margin:0 auto;width:min(360px,calc(100vw - 32px));background:var(--card);color:var(--text);border:1px solid var(--line);
   border-radius:20px;padding:16px 16px 12px;box-shadow:var(--shadow);animation:subir .3s both}
 .tour-card b{display:block;font-size:17px;letter-spacing:-.01em}
 .tour-card p{margin:6px 0 12px;color:var(--muted);font-size:14.5px;line-height:1.45}
@@ -509,7 +509,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
   .top{padding:4px 0 6px}
   .top .mark{width:34px;height:34px}
   .month{margin:0 0 8px}
-  .month button{height:30px}
+  .month button{width:38px;height:38px}
   #main .card.hero{padding-top:14px;padding-bottom:14px}
   .hero .big{font-size:40px;margin:2px 0 12px}
   .hero .mini{padding:8px 10px}
@@ -825,7 +825,7 @@ const primerDia = d => new Date(d.getFullYear(), d.getMonth(), 1);
 const uid = () => 'app-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
 const sinAcentos = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
 const mismoMes = (d, ref) => d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth();
-const hora = d => d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit'});
+const hora = d => d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit', hour12:false});
 const etiquetaMes = d => cap(d.toLocaleDateString('es-AR', {month:'long', year:'numeric'}).replace(' de ', ' '));
 function toLocalInput(d){ const p = n => String(n).padStart(2,'0');
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
@@ -1643,7 +1643,7 @@ function renderPanel(){
   });
   const listaHtml = grupos.length ? grupos.map(g => `
       <div class="day"><span>${esc(etiquetaDia(g.d))}</span><span class="num">${g.neto >= 0 ? '+' : '−'}${money(Math.abs(g.neto))}</span></div>
-      <div class="list">${g.items.map((m, i) => filaX(m, i)).join('')}</div>`).join('')
+      <div class="list">${g.items.map(m => filaX(m, false)).join('')}</div>`).join('')
     : `<div class="card empty">Todavía no hay movimientos en este mes.<br>Tocá <b>Ingreso</b> o <b>Gasto</b> para empezar.</div>`;
 
   const revisarHtml = D.revisar.length ? `
@@ -1948,7 +1948,7 @@ function filaAhorro(a, conFecha){
 }
 function filaHtml(m, conFecha){
   const d = new Date(m.fecha);
-  const sub = [m.nota, m.medio === 'Tarjeta' ? (tarjetaPorId(m.tarjeta)?.nombre || 'Tarjeta') : m.medio, conFecha ? d.toLocaleDateString('es-AR', {day: 'numeric', month: 'short'}) : hora(d)].filter(Boolean).map(esc).join(' · ');
+  const sub = [m.nota, m.medio === 'Tarjeta' ? (tarjetaPorId(m.tarjeta)?.nombre || 'Tarjeta') : m.medio === 'Transferencia' ? 'Transf.' : m.medio, conFecha ? d.toLocaleDateString('es-AR', {day: 'numeric', month: 'short'}) : hora(d)].filter(Boolean).map(esc).join(' · ');
   return `<button class="row" data-act="ver" data-id="${esc(m.id)}">
       <span class="ic tint" style="--c:${catIco(m.categoria, m.tipo).color}">${catIco(m.categoria, m.tipo).svg}
         ${m.pendiente ? '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 7v5l3 2"/></svg></span>' : ''}</span>
@@ -2486,10 +2486,28 @@ function abrirAjustes(){
   });
 }
 
+/* Links de iCloud: instalan el atajo en un toque, sin descargar archivos */
+const ATAJOS_ICLOUD = {
+  'Ingreso': 'https://www.icloud.com/shortcuts/fe6bf6a7eb51463d832770745dfa69d6',
+  'Gasto': 'https://www.icloud.com/shortcuts/df1aed4e67d8440fa1c3697224adc08f',
+};
 function instalarAtajo(archivo){
   const k = D.perfil?.clave_atajo;
   if (!k) { toast('Sincronizá primero para conectar los atajos'); return; }
   const nombre = archivo.replace(/\.shortcut$/, '');
+  if (ATAJOS_ICLOUD[nombre]) {
+    abrirSheet(`
+    <h2>Instalar “${esc(nombre)}”</h2>
+    <p class="msg" style="color:var(--muted);margin:0 0 6px">Sin descargas ni claves para copiar.</p>
+    <div class="guia">
+      <div class="gp"><i>1</i><div><b>Agregalo</b><small>Tocá el botón de abajo: se abre Atajos. Tocá <b>Agregar atajo</b>.</small>
+        <div class="mock"><span>${esc(nombre)}</span><em>Agregar atajo</em></div></div></div>
+      <div class="gp"><i>2</i><div><b>Volvé acá y conectalo</b><small>Un toque y queda vinculado a tu cuenta.</small></div></div>
+    </div>
+    <a class="primary" style="display:grid;place-items:center;text-decoration:none" href="${ATAJOS_ICLOUD[nombre]}">1 · Agregar atajo</a>
+    <button class="primary" style="background:var(--ing);color:var(--on-ing)" data-act="conectar" data-n="${esc(nombre)}">2 · Conectar con mi cuenta</button>`);
+    return;
+  }
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const instalada = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const paso0 = (ios && instalada) ? `<div class="gp"><i>0</i><div><b>Se abre Safari</b><small>Los atajos solo se descargan desde Safari. Después volvé a Numa para el último paso.</small></div></div>` : '';
