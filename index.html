@@ -1361,8 +1361,7 @@ function pasosTour(){
     {sel: pc ? '.top-acc' : '.actions .in', t: 'Cargar en segundos', d: 'Tocá Ingreso o Gasto, poné el monto y listo.' + (CON_DOLARES ? ' Tocá el $ para cargarlo en dólares.' : '') + ' Funciona aunque no tengas señal.'},
     {sel: '#estado', t: 'Todo guardado', d: '“Al día” quiere decir que todo está guardado en tu cuenta. Si dice “sin enviar”, hay algo esperando internet y se manda solo.'},
     {sel: pc ? '.drawer' : '.icon-btn.menu', t: 'Menú', d: 'Acá están todos tus movimientos, los gastos fijos y préstamos que se cargan solos cada mes, y Ajustes.'},
-    {t: 'Cargá con Siri', d: 'En Ajustes podés instalar los atajos Ingreso y Gasto y decir “Oye Siri, gasto” para cargar sin abrir la app. Los atajos son gratis los primeros 14 días.'},
-    {t: 'Botones en la barra de arriba', d: 'También podés tener Ingreso y Gasto en el Centro de control del iPhone: instalalos desde Ajustes, bajá la barra, tocá + › Agregar un control › Atajo y elegí cada uno.', fin: true},
+    {t: 'Cargá sin abrir la app', d: 'Podés tener Ingreso y Gasto en el Centro de control del iPhone: instalalos desde Ajustes, bajá la barra, tocá + › Agregar un control › Atajo y elegí cada uno. Los atajos son gratis los primeros 14 días.', fin: true},
   ];
 }
 function iniciarTour(paso){
@@ -1428,7 +1427,7 @@ function renderAuth(){
   } else {
     cuerpo = `
       ${v === 'registro' ? `<div class="feat">
-        <div><i>${ico('micro')}</i>Cargá con Siri: “Oye Siri, gasto”</div>
+        <div><i>${ico('rayo')}</i>Cargá desde el Centro de control sin abrir la app</div>
         <div><i>${ico('sinred')}</i>Funciona sin señal y se sincroniza solo</div>
         <div><i>${ico('candado')}</i>Solo vos ves tus movimientos</div></div>` : ''}
       <form id="aForm" novalidate>
@@ -1734,7 +1733,7 @@ function pintarMenu(){
       ${it('panel', 'inicio', 'Inicio', 'Resumen del mes')}
       ${it('movimientos', 'lista', 'Movimientos', 'Todos tus ingresos y gastos')}
       ${it('fijos', 'repetir', 'Fijos', 'Sueldo, alquiler, suscripciones…')}
-      <button class="mi" data-act="ajustes"><span class="mic">${ico('ajustes')}</span><span><b>Ajustes</b><small>Cuenta, atajo de Siri, privacidad</small></span></button>
+      <button class="mi" data-act="ajustes"><span class="mic">${ico('ajustes')}</span><span><b>Ajustes</b><small>Cuenta, atajos, privacidad</small></span></button>
     </nav>
     ${tarjetaPlanMenu()}
     <p class="ver">Creado por <b class="firma">Dylan Villalba</b></p>`;
@@ -2441,7 +2440,7 @@ function abrirAjustes(){
     <h2>Ajustes</h2>
     ${demo ? `
       <div class="card" style="margin:0"><b>Estás en modo demo</b>
-        <p style="color:var(--muted);margin:6px 0 0;font-size:14px">Los datos de ejemplo quedan solo en este teléfono. Creá una cuenta para guardar los tuyos y usar el atajo de Siri.</p>
+        <p style="color:var(--muted);margin:6px 0 0;font-size:14px">Los datos de ejemplo quedan solo en este teléfono. Creá una cuenta para guardar los tuyos y usar los atajos.</p>
         ${sb ? '<button class="primary" data-act="salirdemo">Crear mi cuenta</button>' : ''}</div>` : `
       <div class="card" style="padding:4px 16px;margin:0">
         <div class="kv"><span>Cuenta</span><b>${esc(user?.email || '')}</b></div>
@@ -2463,7 +2462,7 @@ function abrirAjustes(){
         <div class="guia" style="margin-top:12px">
           <div class="gp"><i>1</i><div><b>Instalalos</b><small>Tocá cada botón de abajo y después <b>Agregar atajo</b>. Se hace una sola vez.</small></div></div>
           <div class="gp"><i>2</i><div><b>Conectalos</b><small>Tocá <b>Conectar atajos</b>. Una sola vez, sin copiar nada.</small></div></div>
-          <div class="gp"><i>3</i><div><b>Usalos</b><small><b>Con Siri:</b> decí “Oye Siri, gasto” u “Oye Siri, ingreso”, poné el monto y elegí categoría y medio.<br><b>Sin hablar:</b> tocá Ingreso o Gasto en el Centro de control y elegí monto, categoría y medio.</small></div></div>
+          <div class="gp"><i>3</i><div><b>Usalos</b><small>Tocá Ingreso o Gasto en el Centro de control y elegí monto, categoría y medio.</small></div></div>
         </div>
 
         <div class="btnrow"><button class="ghost" data-act="atajo" data-f="Ingreso.shortcut" style="display:flex;align-items:center;justify-content:center;gap:7px"><span style="color:var(--ing)">${ico('arriba')}</span>Ingreso</button>
