@@ -13,5 +13,9 @@
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Cargar ingreso", "short_name": "Ingreso", "url": "./?nuevo=Ingreso", "icons": [{ "src": "atajo-ingreso.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Cargar gasto", "short_name": "Gasto", "url": "./?nuevo=Gasto", "icons": [{ "src": "atajo-gasto.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }
