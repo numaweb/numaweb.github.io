@@ -564,10 +564,10 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 #main .t-mes .chart .mb.sel .vl{fill:var(--text);font-weight:800;font-size:10.5px}
 #main .t-mes .chart .avg{stroke:var(--k-hero-lbl);stroke-dasharray:2 4;opacity:.55}
 .t-mes .mleg{display:flex;justify-content:center;margin-top:8px}
-.t-mes .mleg span{display:inline-flex;align-items:center;gap:6px}
+.t-mes .mleg span{display:inline-flex;align-items:center;gap:6px}.t-mes .mleg span span{display:inline}
 .t-mes .mleg .lavg{width:18px;border-top:2px dashed var(--k-hero-lbl)}
-.t-mes .mprom{font-size:13.5px;color:var(--muted);padding:5px 12px;border-radius:99px;background:var(--k-seg-on)}
-.t-mes .mprom b{color:var(--text);font-weight:800;font-size:14.5px;margin-left:2px}
+.t-mes .mprom{font-size:13px;color:var(--muted);padding:2px 0}
+.t-mes .mprom b{color:var(--text);font-weight:750;font-size:13.5px;margin:0 1px}
 .catlist.cerrada{display:none}
 .vermas{display:block;width:100%;margin:0;padding:8px 10px 2px;border:0;background:none;color:var(--k-hero-lbl);font:600 13.5px/1.2 inherit;cursor:pointer}
 @media (min-width:960px){ .catlist.cerrada{display:block} .vermas{display:none} }
@@ -1743,7 +1743,7 @@ function graficoMensual(todos){
   }
   return `<div class="card t-mes"><h3>Últimos meses ${pill}</h3>
     <div class="mbox"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gastos de los últimos 6 meses"><defs><linearGradient id="gBar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient></defs>${linea}${barras}</svg>
-    ${prom ? `<div class="mleg"><span class="mprom"><i class="lavg"></i>Promedio mensual <b>${plataCorta(prom)}</b></span></div>` : ''}</div>${textoInflacion(todos)}</div>`;
+    ${prom ? `<div class="mleg"><span class="mprom"><i class="lavg"></i><span>En promedio gastás <b>${plataCorta(prom)}</b> por mes</span></span></div>` : ''}</div>${textoInflacion(todos)}</div>`;
 }
 /** Anillo con la distribución por categoría del mes elegido */
 function graficoCategorias(arr, tot){
