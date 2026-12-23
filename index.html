@@ -3200,6 +3200,40 @@ document.addEventListener('change', e => {
   if (e.target.id === 'recHora') { LS.set('numa_recordatorio', {...recordatorio(), hora: e.target.value || '21:00'}); abrirAjustes(); }
 });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* Vitrina en modo automático (?vitrina&auto=cargar|categorias|panel): la app se usa sola, como un video, para la página de presentación */
+(function(){
+  const modoAuto = VITRINA && new URLSearchParams(location.search).get('auto');
+  if (!modoAuto) return;
+  const esp = ms => new Promise(r => setTimeout(r, ms));
+  document.documentElement.style.pointerEvents = 'none';
+  const listo = async () => { for (let i = 0; i < 80 && !document.querySelector('.t-hero'); i++) await esp(100); await esp(1600); };
+  async function cargar(){
+    while (true) {
+      subirArriba(); await esp(1200);
+      abrirForm('Gasto'); await esp(900);
+      const m = $('#fMonto'); if (!m) { await esp(1000); continue; }
+      m.blur();
+      let n = ''; for (const c of '14500') { n += c; m.value = Number(n).toLocaleString('es-AR'); m.dispatchEvent(new Event('input', {bubbles: true})); await esp(220); }
+      await esp(600);
+      const cat = $('#fCats [data-cat="Comida afuera"]'); if (cat) cat.click(); await esp(900);
+      const g = $('#fGuardar'); if (g) g.click(); await esp(3400);
+    }
+  }
+  async function categorias(){
+    const card = () => document.querySelector('.t-cat');
+    while (true) {
+      ui.catSel = null; render(); await esp(300);
+      const c = card(); if (c) window.scrollTo({top: c.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth'}); await esp(1400);
+      const filas = [...document.querySelectorAll('.t-cat [data-act=catsel]')].map(b => b.dataset.n).filter((n, i, a) => n && a.indexOf(n) === i).slice(0, 3);
+      for (const n of filas) { ui.catSel = n; render(); const c2 = card(); if (c2) window.scrollTo({top: c2.getBoundingClientRect().top + scrollY - 70}); await esp(2200); }
+      ui.catSel = null; render(); await esp(400);
+      const mes = document.querySelector('.t-mes'); if (mes) window.scrollTo({top: mes.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth'}); await esp(2600);
+      subirArriba(true); await esp(1800);
+    }
+  }
+  listo().then(() => modoAuto === 'cargar' ? cargar() : modoAuto === 'categorias' ? categorias() : null);
+})();
 </script>
 </body>
 </html>
