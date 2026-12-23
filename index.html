@@ -203,7 +203,7 @@ a{color:var(--accent)}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:560px;margin:0 auto;background:var(--bg2);
   border-radius:26px 26px 0 0;padding:8px max(18px, env(safe-area-inset-right, 0px)) calc(var(--safe-b) + 18px) max(18px, env(safe-area-inset-left, 0px));
-  max-height:94vh;overflow-y:auto;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.25,1);border-top:1px solid var(--line)}
+  max-height:min(94vh, calc(100dvh - var(--safe-t) - 8px));overflow-y:auto;overscroll-behavior:contain;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.25,1);border-top:1px solid var(--line)}
 body.sheet-open .sheet-bg{opacity:1;pointer-events:auto}
 body.sheet-open .sheet{transform:none}
 body.sheet-open{overflow:hidden}
@@ -674,6 +674,12 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 #sheet[data-tipo=Ingreso] #fTipo button.on,#sheet[data-tipo=Ingreso] #xTipo button.on{background:var(--ing-bg);color:var(--ing);box-shadow:inset 0 0 0 1px var(--ing)}
 #fMedio button.on,#xMedio button.on,#aMedio button.on,#pMedio button.on{background:var(--k-seg-on);color:var(--k-seg-on-tx)}
 #sheet .amount input{font-size:56px}
+#sheet.kb{border-radius:22px 22px 0 0}
+#sheet.kb .handle{margin:0 auto 8px}
+#sheet.kb .amount{margin:4px 0 0}
+#sheet.kb .amount input{font-size:46px}
+#sheet.kb .lbl2{margin-top:12px}
+#sheet #fTipo,#sheet #xTipo{margin-right:46px}
 #sheet[data-tipo=Gasto] .amount input{color:var(--gas)}
 #sheet .amount .mon,#sheet .amount > span{color:var(--k-hero-lbl)}
 #sheet[data-tipo=Gasto] .amount .mon,#sheet[data-tipo=Gasto] .amount > span{color:var(--gas)}
@@ -2829,10 +2835,16 @@ window.addEventListener('offline', () => { if (modo === 'app' || modo === 'demo'
 /* Teclado del iPhone: el panel de carga se acomoda arriba del teclado y el campo enfocado queda a la vista */
 function ajustarSheetTeclado(){
   const vv = window.visualViewport, sh = $('#sheet');
-  if (!vv || !sh || innerWidth >= 760) { if (sh) { sh.style.bottom = ''; sh.style.maxHeight = ''; } return; }
+  const limpiar = () => { if (sh) { sh.style.bottom = ''; sh.style.maxHeight = ''; sh.style.paddingBottom = ''; sh.style.scrollPaddingBottom = ''; sh.classList.remove('kb'); } };
+  if (!vv || !sh || innerWidth >= 760) return limpiar();
   const kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
-  sh.style.bottom = kb + 'px';
-  sh.style.maxHeight = Math.round(vv.height * (kb ? 0.97 : 0.94)) + 'px';
+  if (kb < 80) return limpiar();
+  // el panel llega hasta abajo de todo (su fondo queda detrás del teclado) y el contenido se corre arriba del teclado
+  sh.classList.add('kb');
+  sh.style.bottom = '0px';
+  sh.style.paddingBottom = (kb + 14) + 'px';
+  sh.style.scrollPaddingBottom = (kb + 14) + 'px';
+  sh.style.maxHeight = `calc(${innerHeight}px - var(--safe-t) - 8px)`;
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', ajustarSheetTeclado); visualViewport.addEventListener('scroll', ajustarSheetTeclado); }
 document.addEventListener('focusin', e => {
