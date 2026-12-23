@@ -719,7 +719,8 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 .t-mes .infl{display:flex;align-items:center;gap:11px;margin-top:10px;padding:11px 12px;border-radius:16px;background:var(--k-mini);border:1px solid var(--k-mini-bd)}
 .t-mes .infl .ii{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:14px;font-weight:800;background:rgba(148,163,184,.15);color:var(--muted)}
 .t-mes .infl.up .ii{background:var(--gas-bg);color:var(--gas)}.t-mes .infl.down .ii{background:var(--ing-bg);color:var(--ing)}
-.t-mes .infl b{display:block;font-size:14px;line-height:1.3;color:var(--text)}
+.t-mes .infl b{display:block;font-size:17px;line-height:1.25;color:var(--text);margin:1px 0}.t-mes .infl.up b{color:var(--gas)}.t-mes .infl.down b{color:var(--ing)}
+.t-mes .infl .ii{font-size:18px}
 .t-mes .infl small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 /* Una categoría mes a mes */
 .catmes{margin-top:12px;background:var(--k-mini);border:1px solid var(--k-mini-bd);border-radius:16px;padding:11px 12px}
@@ -1982,9 +1983,9 @@ function textoInflacion(todos){
   const var1 = (g1 / g0 - 1) * 100, real = ((g1 / g0) / (1 + inf / 100) - 1) * 100;
   const f = v => Math.abs(v).toLocaleString('es-AR', {maximumFractionDigits: 1});
   const cls = real > 1 ? 'up' : real < -1 ? 'down' : 'igual';
-  const titulo = cls === 'up' ? `En ${esc(nom1)} gastaste más que en ${esc(nom0)}` : cls === 'down' ? `En ${esc(nom1)} gastaste menos que en ${esc(nom0)}` : `En ${esc(nom1)} gastaste lo mismo que en ${esc(nom0)}`;
-  const ic = cls === 'up' ? '▲' : cls === 'down' ? '▼' : '=';
-  return `<div class="infl ${cls}"><span class="ii">${ic}</span><div><b>${titulo}</b><small>Contando que los precios subieron ${f(inf)}%</small></div></div>`;
+  const titulo = cls === 'up' ? 'Gastaste más' : cls === 'down' ? 'Gastaste menos' : 'Gastaste igual';
+  const ic = cls === 'up' ? '👎' : cls === 'down' ? '👍' : '👌';
+  return `<div class="infl ${cls}"><span class="ii">${ic}</span><div><small>${cap(esc(nom1))} comparado con ${esc(nom0)}</small><b>${titulo}</b><small>Ya está descontada la inflación</small></div></div>`;
 }
 function graficoCatMes(todos, nombre, tipo){
   const hoy = primerDia(new Date()), meses = [];
