@@ -705,6 +705,12 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 .actions button:active{transform:scale(.95);filter:brightness(1.12)}
 #sheet.entra > *:not(.handle):not(.sheet-x){animation:subirIn .44s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--k, 0) * 38ms + 70ms)}
 @keyframes subirIn{from{opacity:0;transform:translateY(14px)}}
+/* App instalada en iPhone: la página no se desplaza entera, solo el contenido de adentro.
+   Así el iPhone (iOS 26) no le pone su difuminado a la parte de arriba. */
+@media (display-mode: standalone) and (max-width:759px){
+  html{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+}
 @media (prefers-reduced-motion: reduce){#fCats.anim .chip,#fGuardar.anim,#sheet.entra > *{animation:none}#sheet #fTipo::before,#sheet,.actions{transition:none}}
 #sheet[data-tipo=Gasto] .amount input{color:var(--gas)}
 #sheet .amount .mon,#sheet .amount > span{color:var(--k-hero-lbl)}
@@ -899,6 +905,7 @@ const LS = VITRINA ? {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 const $ = (s, r=document) => r.querySelector(s);
+function subirArriba(suave){ const o = suave ? {top: 0, behavior: 'smooth'} : {top: 0}; window.scrollTo(o); if (document.body.scrollTo) document.body.scrollTo(o); }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf = new Intl.NumberFormat('es-AR', {style:'currency', currency:'ARS', minimumFractionDigits:0, maximumFractionDigits:2});
 const money = n => nf.format(Math.round((n||0)*100)/100);
@@ -1507,7 +1514,7 @@ function iniciarTour(paso){
   }
   capa.onclick = e => {
     const b = e.target.closest('[data-tour]'); if (!b) return;
-    if (b.dataset.tour === 'saltar' || pasos[i].fin) { terminar(); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+    if (b.dataset.tour === 'saltar' || pasos[i].fin) { terminar(); subirArriba(true); return; }
     i++; mostrar();
   };
   window.addEventListener('resize', mostrar);
@@ -2828,7 +2835,7 @@ document.addEventListener('click', e => {
   else if (a === 'dolartipo') { LS.set('numa_dolar_tipo', b.dataset.t); DOLAR = null; actualizarDolar(true).then(() => abrirAjustes()); abrirAjustes(); }
   else if (a === 'tema') { aplicarTema(b.dataset.t); abrirAjustes(); }
   else if (a === 'cerrarmenu') cerrarMenu();
-  else if (a === 'vista') { if (b.dataset.v === 'panel' && ui.vista !== 'panel') animarEntrada = true; ui.vista = b.dataset.v; cerrarMenu(); window.scrollTo(0, 0); render(); }
+  else if (a === 'vista') { if (b.dataset.v === 'panel' && ui.vista !== 'panel') animarEntrada = true; ui.vista = b.dataset.v; cerrarMenu(); subirArriba(); render(); }
   else if (a === 'movfiltro') { ui.movFiltro = b.dataset.f; render(); }
   else if (a === 'fijonuevo') abrirFormFijo();
   else if (a === 'prestamonuevo') abrirFormFijo({prestamo: true, tipo: 'Gasto'});
@@ -2897,7 +2904,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { ocultaDesde = Date.now(); return; }
   if (ocultaDesde && Date.now() - ocultaDesde > 1500 && (modo === 'app' || modo === 'demo')) {
     if (ui.vista === 'panel' && !document.body.classList.contains('sheet-open') && !tourActivo) {
-      window.scrollTo(0, 0); animarEntrada = true; animHasta = 0; render();
+      subirArriba(); animarEntrada = true; animHasta = 0; render();
     }
   }
   ocultaDesde = 0;
