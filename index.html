@@ -398,7 +398,8 @@ body.menu-open{overflow:hidden}
 .t-lim .lrow.med .bar i{background:#f59e0b}.t-lim .lrow.alto .bar i{background:#f43f5e}
 .t-lim .lrow small{display:block;font-size:12.5px;color:var(--muted)}
 .t-lim .lrow.alto small{color:var(--gas);font-weight:650}.t-lim .lrow.med small{color:#f59e0b;font-weight:650}
-.t-lim .editar{background:none;border:0;color:var(--celeste);font:inherit;font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;cursor:pointer;padding:0}
+#main .t-disp h3 .editar{display:inline-flex;align-items:center;gap:5px}#main .t-disp h3 .editar svg{width:14px;height:14px}
+.t-disp .editar,.t-lim .editar{background:none;border:0;color:var(--celeste);font:inherit;font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;cursor:pointer;padding:0}
 .t-lim.vacio,.t-aho.vacio{cursor:pointer}
 .invita{display:flex;align-items:center;gap:12px}
 .invita .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;background:rgba(56,189,248,.14);color:var(--celeste)}
@@ -816,6 +817,7 @@ const PALETA_EXTRA = ['#4338ca','#16a34a','#f97316','#06b6d4','#facc15','#e11d48
 function estiloCat(nombre, iconoGuardado){
   const k = sinAcentos(String(nombre || '')).toLowerCase().trim();
   if (CAT_ESTILO[k]) return {icono: CAT_ESTILO[k][0], color: CAT_ESTILO[k][1]};
+  if (k === 'retiro de cajero' || k === 'deposito en el banco') return {icono: 'banco', color: '#94a3b8'};
   let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return {icono: ICONS[iconoGuardado] ? iconoGuardado : 'puntos', color: PALETA_EXTRA[h % PALETA_EXTRA.length]};
 }
@@ -903,6 +905,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const primerDia = d => new Date(d.getFullYear(), d.getMonth(), 1);
 const uid = () => 'app-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
 const sinAcentos = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+const esPase = m => m.origen === 'Pase';   // plata que pasa del banco al efectivo (o al revés): no es ingreso ni gasto
 const mismoMes = (d, ref) => d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth();
 const hora = d => d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit', hour12:false});
 const etiquetaMes = d => cap(d.toLocaleDateString('es-AR', {month:'long', year:'numeric'}).replace(' de ', ' '));
@@ -1595,7 +1598,7 @@ function plataCorta(n){
 function graficoMensual(todos){
   const hoy = primerDia(new Date()), meses = [];
   for (let i = 5; i >= 0; i--) meses.push(new Date(hoy.getFullYear(), hoy.getMonth() - i, 1));
-  const vals = meses.map(m => todos.filter(x => x.tipo === 'Gasto' && mismoMes(new Date(x.fecha), m)).reduce((a, x) => a + ars(x), 0));
+  const vals = meses.map(m => todos.filter(x => x.tipo === 'Gasto' && !esPase(x) && mismoMes(new Date(x.fecha), m)).reduce((a, x) => a + ars(x), 0));
   const conDatos = vals.filter(v => v > 0);
   const prom = conDatos.length ? conDatos.reduce((a, b) => a + b, 0) / conDatos.length : 0;
   const max = Math.max(...vals, prom, 1);
@@ -1729,12 +1732,39 @@ function abrirLimites(){
   };
 }
 
+/* ---------- Saqué del cajero: pasa plata del banco al efectivo (o al revés) sin contarla como ingreso ni gasto ---------- */
+function abrirPase(){
+  let dir = 'aEfectivo';
+  const s = abrirSheet(`<h2>Mover plata</h2>
+    <div class="seg big" id="pDir"><button class="on" data-d="aEfectivo">Saqué del cajero</button><button data-d="aBanco">Deposité en el banco</button></div>
+    <label class="field" style="display:flex;align-items:center;gap:6px;margin-top:12px"><span style="color:var(--muted)">$</span><input id="pMonto" inputmode="numeric" autocomplete="off" placeholder="Monto" style="flex:1;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:20px;font-weight:700;width:100%"></label>
+    <p class="msg" id="pTxt" style="color:var(--muted)">Pasa de Transferencia a Efectivo. No cuenta como ingreso ni como gasto.</p>
+    <button class="primary" id="pOk">Guardar</button>`);
+  const m = $('#pMonto', s);
+  m.addEventListener('input', () => { const d = m.value.replace(/\D/g, ''); m.value = d ? Number(d).toLocaleString('es-AR') : ''; });
+  s.querySelectorAll('#pDir button').forEach(b => b.onclick = () => {
+    dir = b.dataset.d; s.querySelectorAll('#pDir button').forEach(x => x.classList.toggle('on', x === b));
+    $('#pTxt', s).textContent = dir === 'aEfectivo' ? 'Pasa de Transferencia a Efectivo. No cuenta como ingreso ni como gasto.' : 'Pasa de Efectivo a Transferencia. No cuenta como ingreso ni como gasto.';
+  });
+  setTimeout(() => m.focus(), 300);
+  $('#pOk', s).onclick = () => {
+    const n = Number(m.value.replace(/\D/g, ''));
+    if (!(n > 0)) { m.focus(); return; }
+    const g = uid(), f = new Date().toISOString(), nota = dir === 'aEfectivo' ? 'Retiro de cajero' : 'Depósito en el banco';
+    const base = {fecha: f, monto: n, moneda: 'ARS', categoria: nota, nota: '', origen: 'Pase', tarjeta: null};
+    D.queue.push({op: 'add', item: {...base, id: g + '-a', tipo: 'Gasto', medio: dir === 'aEfectivo' ? 'Transferencia' : 'Efectivo'}});
+    D.queue.push({op: 'add', item: {...base, id: g + '-b', tipo: 'Ingreso', medio: dir === 'aEfectivo' ? 'Efectivo' : 'Transferencia'}});
+    if (modo === 'demo') aplicarDemo();
+    guardar(); cerrarSheet(); render(); toast(`✓ ${money(n)} ${dir === 'aEfectivo' ? 'pasados a efectivo' : 'pasados al banco'}`); sincronizar();
+  };
+}
+
 /* ---------- Resumen del mes que terminó (se muestra la primera semana del mes) ---------- */
 function tarjetaResumen(todos){
   const hoy = new Date();
   if (!mismoMes(ui.mes, hoy) || hoy.getDate() > 7) return '';
   const m1 = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1), m0 = new Date(hoy.getFullYear(), hoy.getMonth() - 2, 1);
-  const tot = (mes, t) => todos.filter(x => x.tipo === t && mismoMes(new Date(x.fecha), mes)).reduce((a, x) => a + ars(x), 0);
+  const tot = (mes, t) => todos.filter(x => x.tipo === t && !esPase(x) && mismoMes(new Date(x.fecha), mes)).reduce((a, x) => a + ars(x), 0);
   const g1 = tot(m1, 'Gasto'), i1 = tot(m1, 'Ingreso'), g0 = tot(m0, 'Gasto');
   if (!g1 && !i1) return '';
   const pc = {}; todos.filter(x => x.tipo === 'Gasto' && mismoMes(new Date(x.fecha), m1)).forEach(x => pc[x.categoria] = (pc[x.categoria] || 0) + ars(x));
@@ -1790,7 +1820,7 @@ function renderPanel(){
   const todos = movimientos();
   const delMes = todos.filter(m => mismoMes(new Date(m.fecha), ui.mes));
   let ing = 0, gas = 0;
-  delMes.forEach(m => m.tipo === 'Ingreso' ? ing += ars(m) : gas += ars(m));
+  delMes.filter(m => !esPase(m)).forEach(m => m.tipo === 'Ingreso' ? ing += ars(m) : gas += ars(m));
   const bal = ing - gas, s = saldos();
   const esMesActual = mismoMes(ui.mes, new Date());
   const pct = ing > 0 ? Math.min(100, gas / ing * 100) : (gas > 0 ? 100 : 0);
@@ -1798,7 +1828,7 @@ function renderPanel(){
     : (gas > 0 ? 'Todavía no registraste ingresos este mes' : 'Sin movimientos este mes');
 
   const porCat = {};
-  delMes.filter(m => m.tipo === ui.catTipo).forEach(m => porCat[m.categoria] = (porCat[m.categoria] || 0) + ars(m));
+  delMes.filter(m => m.tipo === ui.catTipo && !esPase(m)).forEach(m => porCat[m.categoria] = (porCat[m.categoria] || 0) + ars(m));
   const arr = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
   const tot = arr.reduce((a, b) => a + b[1], 0), max = arr.length ? arr[0][1] : 1;
   const catsHtml = arr.length ? arr.map(([nombre, v], idx) => { const ci = catIco(nombre, ui.catTipo); return `
@@ -1814,7 +1844,7 @@ function renderPanel(){
     const d = new Date(m.fecha), k = d.toDateString();
     let g = grupos[grupos.length - 1];
     if (!g || g.k !== k) { g = {k, d, items:[], neto:0}; grupos.push(g); }
-    g.items.push(m); if (m.kind !== 'aho') g.neto += (m.tipo === 'Ingreso' ? 1 : -1) * ars(m);
+    g.items.push(m); if (m.kind !== 'aho' && !esPase(m)) g.neto += (m.tipo === 'Ingreso' ? 1 : -1) * ars(m);
   });
   const listaHtml = grupos.length ? grupos.map(g => `
       <div class="day"><span>${esc(etiquetaDia(g.d))}</span><span class="num">${g.neto >= 0 ? '+' : '−'}${money(Math.abs(g.neto))}</span></div>
@@ -1846,7 +1876,7 @@ function renderPanel(){
       </div>
       <div class="ratio"><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><small>${ratioTxt}</small></div>
     </div>
-    <div class="card t-disp"><h3>Disponible</h3>
+    <div class="card t-disp"><h3>Disponible <button class="editar" data-act="pase">${ico('vuelta')}Saqué del cajero</button></h3>
       <div class="wallets">${MEDIOS.map(([m, ic]) => `<div class="wallet"><span class="ic">${ico(ic)}</span><div><small>${m}</small>
         <b class="num ${s[m] < 0 ? 'neg' : ''}" data-cuenta="${s[m] || 0}">${s[m] < 0 ? '−' : ''}${money(Math.abs(s[m] || 0))}</b></div></div>`).join('')}
         ${s.hayUSD && CON_DOLARES ? `<div class="wallet"><span class="ic">${ico('dolar')}</span><div><small>Dólares</small>
@@ -1933,20 +1963,20 @@ function pintarListaMovs(){
   const q = sinAcentos(ui.movBusca.trim().toLowerCase());
   const f = ui.movFiltro;
   const movs = f === 'Ahorro' ? [] : movimientos().filter(m =>
-    (f === 'Todos' || (f === 'Ingresos' ? m.tipo === 'Ingreso' : m.tipo === 'Gasto')) &&
+    (f === 'Todos' || (!esPase(m) && (f === 'Ingresos' ? m.tipo === 'Ingreso' : m.tipo === 'Gasto'))) &&
     (!q || sinAcentos(`${m.nota} ${m.categoria} ${m.medio}`.toLowerCase()).includes(q)));
   const ahs = (f === 'Todos' || f === 'Ahorro') ? ahorros().map(a => ({...a, kind: 'aho'})).filter(a =>
     !q || sinAcentos(`ahorro ${a.nota} ${frascoPorId(a.frasco || 'general')?.nombre || ''} ${a.medio}`.toLowerCase()).includes(q)) : [];
   const lista = movs.concat(ahs).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
   let ing = 0, gas = 0, aho = 0;
-  movs.forEach(m => m.tipo === 'Ingreso' ? ing += ars(m) : gas += ars(m));
+  movs.filter(m => !esPase(m)).forEach(m => m.tipo === 'Ingreso' ? ing += ars(m) : gas += ars(m));
   ahs.forEach(a => aho += (a.tipo === 'Guardar' ? 1 : -1) * Number(a.monto));
   const grupos = [];
   lista.forEach(m => {
     const d = new Date(m.fecha), k = mesClave(d);
     let g = grupos[grupos.length - 1];
     if (!g || g.k !== k) { g = {k, d, items: [], neto: 0}; grupos.push(g); }
-    g.items.push(m); if (m.kind !== 'aho') g.neto += (m.tipo === 'Ingreso' ? 1 : -1) * ars(m);
+    g.items.push(m); if (m.kind !== 'aho' && !esPase(m)) g.neto += (m.tipo === 'Ingreso' ? 1 : -1) * ars(m);
   });
   $('#mLista').innerHTML = `
     <div class="card resumen"><div><small>${lista.length} movimiento${lista.length === 1 ? '' : 's'}</small></div>
@@ -2568,7 +2598,7 @@ function abrirDetalle(id){
   const s = abrirSheet(`
     <div class="detail">
       <div class="ic tint" style="--c:${catIco(m.categoria, m.tipo).color}">${catIco(m.categoria, m.tipo).svg}</div>
-      <div class="big num ${m.tipo === 'Ingreso' ? 'pos' : 'neg'}">${signedM(m)}</div>
+      <div class="big num ${esPase(m) ? '' : m.tipo === 'Ingreso' ? 'pos' : 'neg'}">${signedM(m)}</div>${esPase(m) ? '<p class="msg" style="color:var(--muted);text-align:center;margin:-4px 0 10px">Movimiento entre efectivo y banco: no cuenta como ingreso ni gasto. Si lo eliminás se borran las dos partes.</p>' : ''}
       ${esUSD(m) && cotiz() ? `<div style="color:var(--muted);margin-top:2px">≈ ${money(ars(m))} al dólar ${esc((DOLAR_TIPOS.find(t => t[0] === tipoDolar()) || [,''])[1].toLowerCase())}</div>` : ''}
       <div style="color:var(--muted);margin-top:4px">${esc(m.categoria)}</div>
     </div>
@@ -2582,12 +2612,15 @@ function abrirDetalle(id){
     <button class="primary" id="dEditar">Editar</button>
     <button class="danger" id="dBorrar">Eliminar movimiento</button>
     <button class="ghost" data-act="cerrar">Cerrar</button>`);
-  $('#dEditar', s).onclick = () => abrirForm(m.tipo, {...m, editar: true});
+  if (esPase(m)) $('#dEditar', s).remove();
+  else $('#dEditar', s).onclick = () => abrirForm(m.tipo, {...m, editar: true});
   confirmarConDobleToque($('#dBorrar', s), 'Tocá de nuevo para eliminar', () => {
-    const enCola = D.queue.findIndex(o => o.op === 'add' && o.item.id === id);
-    D.queue = D.queue.filter(o => !(o.op === 'edit' && o.item.id === id));
-    const enCola2 = D.queue.findIndex(o => o.op === 'add' && o.item.id === id);
-    if (enCola2 >= 0) D.queue.splice(enCola2, 1); else D.queue.push({op:'del', id});
+    const ids = esPase(m) && /-[ab]$/.test(id) ? [id.slice(0, -2) + '-a', id.slice(0, -2) + '-b'] : [id];
+    ids.forEach(id => {
+      D.queue = D.queue.filter(o => !(o.op === 'edit' && o.item.id === id));
+      const enCola2 = D.queue.findIndex(o => o.op === 'add' && o.item.id === id);
+      if (enCola2 >= 0) D.queue.splice(enCola2, 1); else if (movimientos().some(x => x.id === id)) D.queue.push({op:'del', id});
+    });
     if (modo === 'demo') aplicarDemo();
     guardar(); cerrarSheet(); render(); toast('Movimiento eliminado'); sincronizar();
   });
@@ -2782,6 +2815,7 @@ document.addEventListener('click', e => {
   else if (a === 'frnuevo') abrirFrascoEdit();
   else if (a === 'ahover') abrirAhorro();
   else if (a === 'limeditar') abrirLimites();
+  else if (a === 'pase') abrirPase();
   else if (a === 'exportar') { cerrarSheet(); exportarCSV(b.dataset.m === '1'); }
   else if (a === 'premium') toast('Muy pronto vas a poder pagar con Mercado Pago');
   else if (a === 'copiarclave') { const k = D.perfil?.clave_atajo; if (k) copiar(k).then(ok => toast(ok ? '✓ Clave copiada' : 'No se pudo copiar')); }
