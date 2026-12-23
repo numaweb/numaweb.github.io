@@ -1,6 +1,6 @@
 // Numa · guarda la app en el teléfono para que abra sin conexión.
 // Al publicar cambios, subí el número de versión para que los teléfonos se actualicen.
-const CACHE = 'numa-v2.14.0';
+const CACHE = 'numa-v2.14.1';
 const ARCHIVOS = ['./', './index.html', './config.js', './lib/supabase.js', './lib/591.supabase.js',
   './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './privacidad.html', './splash/marca.png'];
 
@@ -15,6 +15,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;     // el servidor va directo a la red
+  const raiz = new URL('./', self.registration.scope).pathname;
+  if (url.pathname.startsWith(raiz + 'inicio/') || url.pathname === raiz + 'inicio') return;   // la página de presentación va siempre a la red
   if (/\.shortcut$/.test(url.pathname)) return;                           // los atajos siempre frescos
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
