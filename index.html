@@ -352,9 +352,9 @@ body.menu-open{overflow:hidden}
   .acc.i svg{background:var(--ing-bg);color:var(--ing)} .acc.g svg{background:var(--gas-bg);color:var(--gas)}
   .acc:hover{border-color:var(--accent)}
   body.en-app .vhead .icon-btn{display:none}
-  .tablero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"res res" "hero cat" "disp cat" "tj cat" "aho lim" "mes lim";grid-template-rows:auto auto auto auto auto 1fr;gap:16px;align-items:start;margin-bottom:8px}
+  .tablero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"res res" "hero cat" "disp cat" "tj cat" "aho lim" "deu lim" "mes lim";grid-template-rows:auto auto auto auto auto auto 1fr;gap:16px;align-items:start;margin-bottom:8px}
   .tablero > .card{margin:0}
-  .t-hero{grid-area:hero}.t-disp{grid-area:disp}.t-tj{grid-area:tj}.t-cat{grid-area:cat}.t-mes{grid-area:mes}.t-aho{grid-area:aho}.t-lim{grid-area:lim}.t-res{grid-area:res}
+  .t-hero{grid-area:hero}.t-disp{grid-area:disp}.t-tj{grid-area:tj}.t-cat{grid-area:cat}.t-mes{grid-area:mes}.t-aho{grid-area:aho}.t-lim{grid-area:lim}.t-deu{grid-area:deu}.t-res{grid-area:res}
   .hero .big{font-size:46px}
   .donut svg{width:220px;height:220px}
   .donut.dside svg{width:170px;height:auto}
@@ -705,6 +705,25 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 .actions button:active{transform:scale(.95);filter:brightness(1.12)}
 #sheet.entra > *:not(.handle):not(.sheet-x){animation:subirIn .44s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--k, 0) * 38ms + 70ms)}
 @keyframes subirIn{from{opacity:0;transform:translateY(14px)}}
+/* Me deben / Debo */
+.t-deu{cursor:pointer}
+.t-deu .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.t-deu .dbox{background:var(--k-mini);border:1px solid var(--k-mini-bd);border-radius:16px;padding:11px 12px}
+.t-deu .dbox small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.t-deu .dbox b{display:block;font-size:18px;margin-top:3px}
+.t-deu .dbox span{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.t-deu .dbox.in b{color:var(--ing)}.t-deu .dbox.out b{color:var(--gas)}
+.deu-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.deu-row:first-child{border-top:0}
+.deu-row .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;font-size:15px;color:#fff}
+.deu-row .av.in{background:linear-gradient(135deg,#15803d,#22c55e)}.deu-row .av.out{background:linear-gradient(135deg,#be123c,#f43f5e)}
+.deu-row .tx{flex:1;min-width:0}.deu-row .tx b{display:block;font-size:15px}.deu-row .tx small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deu-row .m{font-weight:800;white-space:nowrap}.deu-row .m.in{color:var(--ing)}.deu-row .m.out{color:var(--gas)}
+.deu-row.ok{opacity:.55}.deu-row.ok .m{text-decoration:line-through}
+.deu-tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 6px}
+.deu-tot div{background:var(--k-field);border:1px solid var(--k-card-bd);border-radius:14px;padding:10px 12px}
+.deu-tot small{display:block;color:var(--muted);font-size:12px}.deu-tot b{font-size:17px}
+.deu-tot .in b{color:var(--ing)}.deu-tot .out b{color:var(--gas)}
 /* Se viene: gastos fijos que vencen pronto */
 .vence{padding:12px 14px!important}
 .vence h3{margin-bottom:6px!important}
@@ -1135,7 +1154,7 @@ let syncing = false, lastError = null;
 let animarEntrada = true;   // movimiento de bienvenida, solo la primera vez que se ve el panel
 let animHasta = 0, renderPend = null;
 
-function vacio(){ return {movimientos:[], categorias:null, perfil:null, queue:[], revisar:[], fijos:[], ahorros:[], frascos:[], pagosTj:[], tarjetas:[], actualizado:null}; }
+function vacio(){ return {movimientos:[], categorias:null, perfil:null, queue:[], revisar:[], fijos:[], ahorros:[], frascos:[], pagosTj:[], tarjetas:[], deudas:[], actualizado:null}; }
 function clave(){ return 'numa_' + (modo === 'demo' ? 'demo' : (user && user.id)); }
 function cargarLocal(){ D = Object.assign(vacio(), LS.get(clave(), {})); }
 function guardar(){ if (modo === 'demo' || user) LS.set(clave(), D); }
@@ -1205,6 +1224,12 @@ function estadoTarjeta(id){
 }
 
 /* ---------- Ahorro: plata separada del disponible, con meta opcional ---------- */
+function deudas(){
+  const dels = new Set(D.queue.filter(o => o.op === 'deudel').map(o => o.id));
+  const pend = new Map(); D.queue.filter(o => o.op === 'deu').forEach(o => pend.set(o.item.id, {...o.item, pendiente: true}));
+  return (D.deudas || []).filter(d => !dels.has(d.id) && !pend.has(d.id)).concat([...pend.values()].filter(d => !dels.has(d.id)))
+    .sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+}
 function ahorros(){
   const dels = new Set(D.queue.filter(o => o.op === 'ahodel').map(o => o.id));
   const pend = D.queue.filter(o => o.op === 'aho').map(o => ({...o.item, pendiente: true}));
@@ -1364,6 +1389,16 @@ async function sincronizar(manual){
       const {error} = await sb.from('categorias').upsert(cs, {onConflict: 'user_id,tipo,nombre', ignoreDuplicates: true});
       if (error) throw error;
     }
+    const du = [...new Map(enviados.filter(o => o.op === 'deu').map(o => [o.item.id, o.item])).values()].map(d => ({id: d.id, tipo: d.tipo, persona: d.persona, monto: d.monto, nota: d.nota || '', fecha: d.fecha, saldada: !!d.saldada, saldada_fecha: d.saldada_fecha || null}));
+    if (du.length) {
+      const {error} = await sb.from('deudas').upsert(du, {onConflict: 'user_id,id'});
+      if (error) throw error;
+    }
+    const dud = enviados.filter(o => o.op === 'deudel').map(o => o.id);
+    if (dud.length) {
+      const {error} = await sb.from('deudas').delete().in('id', dud);
+      if (error) throw error;
+    }
     const lm = enviados.filter(o => o.op === 'lim').pop();
     if (lm) {
       const {error} = await sb.from('preferencias').upsert({limites: lm.item.limites || {}, actualizado: new Date().toISOString()}, {onConflict: 'user_id'});
@@ -1443,6 +1478,10 @@ async function sincronizar(manual){
     if (tcs.error) throw tcs.error;
     D.pagosTj = tjs.data.map(p => ({...p, monto: Number(p.monto)}));
     D.tarjetas = tcs.data;
+    try {
+      const dd = await sb.from('deudas').select('id, tipo, persona, monto, nota, fecha, saldada, saldada_fecha').order('fecha', {ascending: false}).limit(2000);
+      if (!dd.error) D.deudas = dd.data.map(d => ({...d, monto: Number(d.monto)}));
+    } catch (e) {}
     if (generarFijos()) setTimeout(() => sincronizar(), 300);
     D.actualizado = new Date().toISOString();
     lastError = null; guardar();
@@ -1506,6 +1545,8 @@ function aplicarDemo(){
     else if (o.op === 'ahodel') D.ahorros = (D.ahorros || []).filter(a => a.id !== o.id);
     else if (o.op === 'frasco') D.frascos = (D.frascos || []).filter(f => f.id !== o.item.id).concat([o.item]);
     else if (o.op === 'frascodel') D.frascos = (D.frascos || []).filter(f => f.id !== o.id);
+    else if (o.op === 'deu') D.deudas = (D.deudas || []).filter(d => d.id !== o.item.id).concat([o.item]);
+    else if (o.op === 'deudel') D.deudas = (D.deudas || []).filter(d => d.id !== o.id);
   });
   D.queue = []; guardar();
 }
@@ -1943,6 +1984,84 @@ function abrirPinConfig(){
   });
 }
 
+/* ---------- Me deben / Debo: plata prestada o que debés (no cuenta como ingreso ni gasto) ---------- */
+function totalesDeudas(){
+  const p = deudas().filter(d => !d.saldada);
+  const sum = t => p.filter(d => d.tipo === t).reduce((a, d) => a + Number(d.monto), 0);
+  const gente = t => new Set(p.filter(d => d.tipo === t).map(d => d.persona.trim().toLowerCase())).size;
+  return {pend: p, meDeben: sum('meDeben'), debo: sum('debo'), nIn: gente('meDeben'), nOut: gente('debo')};
+}
+function tarjetaDeudas(){
+  const t = totalesDeudas(); if (!t.pend.length) return '';
+  const pers = n => n === 1 ? '1 persona' : `${n} personas`;
+  return `<div class="card t-deu" data-act="deudas"><h3>Me deben / Debo</h3><div class="dgrid">
+    <div class="dbox in"><small>Me deben</small><b class="num">${money(t.meDeben)}</b><span>${t.nIn ? pers(t.nIn) : 'Nadie'}</span></div>
+    <div class="dbox out"><small>Debo</small><b class="num">${money(t.debo)}</b><span>${t.nOut ? pers(t.nOut) : 'A nadie'}</span></div></div></div>`;
+}
+function abrirDeudas(){
+  const t = totalesDeudas(), todas = deudas(), saldadas = todas.filter(d => d.saldada).slice(0, 15);
+  const fila = d => { const ini = (d.persona.trim()[0] || '?').toUpperCase(), cls = d.tipo === 'meDeben' ? 'in' : 'out';
+    return `<button type="button" class="deu-row ${d.saldada ? 'ok' : ''}" data-deu="${esc(d.id)}"><span class="av ${cls}">${esc(ini)}</span>
+      <span class="tx"><b>${esc(d.persona)}</b><small>${d.tipo === 'meDeben' ? 'Te debe' : 'Le debés'}${d.nota ? ' · ' + esc(d.nota) : ''} · ${esc(new Date(d.fecha).toLocaleDateString('es-AR', {day: 'numeric', month: 'short'}))}</small></span>
+      <span class="m num ${cls}">${money(d.monto)}</span></button>`; };
+  const s = abrirSheet(`<h2>Me deben / Debo</h2>
+    <div class="deu-tot"><div class="in"><small>Me deben</small><b class="num">${money(t.meDeben)}</b></div><div class="out"><small>Debo</small><b class="num">${money(t.debo)}</b></div></div>
+    <button class="primary" id="deuNueva">＋ Anotar</button>
+    ${t.pend.length ? `<div class="lbl2">Pendientes</div><div class="card" style="padding:2px 14px;margin:0">${t.pend.map(fila).join('')}</div>`
+      : '<p class="msg" style="color:var(--muted);text-align:center">No tenés nada pendiente. Anotá cuando le prestes plata a alguien o le debas.</p>'}
+    ${saldadas.length ? `<div class="lbl2">Ya saldadas</div><div class="card" style="padding:2px 14px;margin:0">${saldadas.map(fila).join('')}</div>` : ''}
+    <p class="msg" style="color:var(--muted);font-size:12.5px">Esto es un anotador: no cambia tu balance ni tu disponible.</p>`);
+  $('#deuNueva', s).onclick = () => abrirDeudaForm();
+  s.querySelectorAll('[data-deu]').forEach(b => b.onclick = () => abrirDeudaDetalle(b.dataset.deu));
+}
+function abrirDeudaForm(){
+  let tipo = 'meDeben';
+  const personas = [...new Set(deudas().map(d => d.persona.trim()).filter(Boolean))].slice(0, 30);
+  const s = abrirSheet(`<button class="volver" data-act="deudas">‹ Me deben / Debo</button><h2>Anotar</h2>
+    <div class="seg big" id="duTipo"><button class="on" data-t="meDeben">Me deben</button><button data-t="debo">Debo</button></div>
+    <label class="field" style="display:flex;align-items:center;margin-top:12px"><input id="duPer" list="duLista" autocomplete="off" maxlength="60" placeholder="¿Quién? (ej.: Juan)" style="width:100%;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:16px"></label>
+    <datalist id="duLista">${personas.map(p => `<option value="${esc(p)}">`).join('')}</datalist>
+    <label class="field" style="display:flex;align-items:center;gap:6px;margin-top:10px"><span style="color:var(--muted)">$</span><input id="duMonto" inputmode="numeric" autocomplete="off" placeholder="Monto" style="flex:1;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:20px;font-weight:700;width:100%"></label>
+    <label class="field" style="display:flex;align-items:center;margin-top:10px"><input id="duNota" maxlength="200" autocomplete="off" placeholder="Nota (opcional, ej.: la pizza del viernes)" style="width:100%;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:16px"></label>
+    <p class="msg" id="duHint" style="color:var(--muted)">Alguien te debe esta plata.</p>
+    <button class="primary" id="duOk">Guardar</button>`);
+  const m = $('#duMonto', s);
+  m.addEventListener('input', () => { const d = m.value.replace(/\D/g, ''); m.value = d ? Number(d).toLocaleString('es-AR') : ''; });
+  s.querySelectorAll('#duTipo button').forEach(b => b.onclick = () => {
+    tipo = b.dataset.t; s.querySelectorAll('#duTipo button').forEach(x => x.classList.toggle('on', x === b));
+    $('#duHint', s).textContent = tipo === 'meDeben' ? 'Alguien te debe esta plata.' : 'Vos le debés esta plata a alguien.';
+  });
+  setTimeout(() => $('#duPer', s).focus(), 300);
+  $('#duOk', s).onclick = () => {
+    const persona = $('#duPer', s).value.trim().replace(/\s+/g, ' '), n = Number(m.value.replace(/\D/g, ''));
+    if (!persona) { $('#duHint', s).textContent = 'Escribí el nombre de la persona.'; $('#duPer', s).focus(); return; }
+    if (!(n > 0)) { $('#duHint', s).textContent = 'Poné el monto.'; m.focus(); return; }
+    const item = {id: uid(), tipo, persona: cap(persona).slice(0, 60), monto: n, nota: $('#duNota', s).value.trim().slice(0, 200), fecha: new Date().toISOString(), saldada: false, saldada_fecha: null};
+    D.queue.push({op: 'deu', item}); if (modo === 'demo') aplicarDemo();
+    guardar(); render(); abrirDeudas(); sincronizar();
+    toast(tipo === 'meDeben' ? `✓ ${item.persona} te debe ${money(n)}` : `✓ Le debés ${money(n)} a ${item.persona}`);
+  };
+}
+function abrirDeudaDetalle(id){
+  const d = deudas().find(x => x.id === id); if (!d) return abrirDeudas();
+  const me = d.tipo === 'meDeben';
+  const s = abrirSheet(`<button class="volver" data-act="deudas">‹ Me deben / Debo</button>
+    <h2>${esc(d.persona)}</h2>
+    <div class="aho-big num" style="color:var(${me ? '--ing' : '--gas'})">${money(d.monto)}</div>
+    <div class="aho-sub">${me ? 'Te debe' : 'Le debés'}${d.nota ? ' · ' + esc(d.nota) : ''} · desde el ${esc(new Date(d.fecha).toLocaleDateString('es-AR', {day: 'numeric', month: 'long'}))}${d.saldada ? ' · saldada' : ''}</div>
+    ${d.saldada ? '<button class="ghost" id="duReabrir">Volver a pendiente</button>' : `<button class="primary" id="duSaldar">${me ? 'Me lo devolvió' : 'Ya se lo pagué'}</button>`}
+    <button class="danger" id="duBorrar">Eliminar</button>`);
+  const guardarD = cambio => { D.queue = D.queue.filter(o => !(o.op === 'deu' && o.item.id === id)); D.queue.push({op: 'deu', item: {...d, ...cambio, pendiente: undefined}}); if (modo === 'demo') aplicarDemo(); guardar(); render(); abrirDeudas(); sincronizar(); };
+  const sal = $('#duSaldar', s); if (sal) sal.onclick = () => { guardarD({saldada: true, saldada_fecha: new Date().toISOString()}); toast(me ? `✓ ${d.persona} te devolvió ${money(d.monto)}` : `✓ Le pagaste a ${d.persona}`); };
+  const re = $('#duReabrir', s); if (re) re.onclick = () => guardarD({saldada: false, saldada_fecha: null});
+  confirmarConDobleToque($('#duBorrar', s), 'Tocá de nuevo para eliminar', () => {
+    const enCola = D.queue.some(o => o.op === 'deu' && o.item.id === id);
+    D.queue = D.queue.filter(o => !(o.op === 'deu' && o.item.id === id));
+    if ((D.deudas || []).some(x => x.id === id) || !enCola) D.queue.push({op: 'deudel', id});
+    if (modo === 'demo') aplicarDemo(); guardar(); render(); abrirDeudas(); sincronizar(); toast('Eliminado');
+  });
+}
+
 /* ---------- Se viene: gastos fijos que vencen en los próximos días ---------- */
 function tarjetaVence(){
   const hoy = new Date(); if (!mismoMes(ui.mes, hoy)) return '';
@@ -2142,6 +2261,7 @@ function renderPanel(){
     ${tarjetaCredito()}
     ${tarjetaAhorro()}
     ${tarjetaLimites()}
+    ${tarjetaDeudas()}
     ${graficoMensual(todos)}
     </div>
     ${listaHtml}`;
@@ -2174,6 +2294,7 @@ function pintarMenu(){
       ${it('panel', 'inicio', 'Inicio', 'Resumen del mes')}
       ${it('movimientos', 'lista', 'Movimientos', 'Todos tus ingresos y gastos')}
       ${it('fijos', 'repetir', 'Fijos', 'Sueldo, alquiler, suscripciones…')}
+      <button class="mi" data-act="deudasmenu"><span class="mic">${ico('billete')}</span><span><b>Me deben / Debo</b><small>Plata que prestaste o que debés</small></span></button>
       <button class="mi" data-act="ajustes"><span class="mic">${ico('ajustes')}</span><span><b>Ajustes</b><small>Cuenta, atajos, privacidad</small></span></button>
     </nav>
     ${tarjetaPlanMenu()}
@@ -3080,6 +3201,8 @@ document.addEventListener('click', e => {
   else if (a === 'limeditar') abrirLimites();
   else if (a === 'pase') abrirPase();
   else if (a === 'pinconf') abrirPinConfig();
+  else if (a === 'deudas') abrirDeudas();
+  else if (a === 'deudasmenu') { cerrarMenu(); abrirDeudas(); }
   else if (a === 'exportar') { cerrarSheet(); exportarCSV(b.dataset.m === '1'); }
   else if (a === 'premium') toast('Muy pronto vas a poder pagar con Mercado Pago');
   else if (a === 'copiarclave') { const k = D.perfil?.clave_atajo; if (k) copiar(k).then(ok => toast(ok ? '✓ Clave copiada' : 'No se pudo copiar')); }
