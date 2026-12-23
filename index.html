@@ -1728,7 +1728,7 @@ function graficoMensual(todos){
   const linea = prom ? `<line x1="2" x2="${W - 2}" y1="${y(prom)}" y2="${y(prom)}" class="avg"/>` : '';
   const vSel = iSel >= 0 ? vals[iSel] : 0;
   let pill = '';
-  if (prom && iSel >= 0 && vSel && conDatos.length > 1) {
+  if (false && prom && iSel >= 0 && vSel && conDatos.length > 1) {   // se sacó el aviso "vs. promedio"
     const dif = Math.round((vSel - prom) / prom * 100);
     pill = Math.abs(dif) < 3 ? `<span class="mpill">= promedio</span>`
       : `<span class="mpill ${dif > 0 ? 'mas' : 'menos'}">${dif > 0 ? '▲' : '▼'} ${Math.abs(dif)}% vs. promedio</span>`;
