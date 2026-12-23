@@ -1994,7 +1994,7 @@ function textoInflacion(todos){
   }
   const dif = g1 - g0, c2 = dif > 0 ? 'up' : dif < 0 ? 'down' : 'igual';
   const titulo = dif > 0 ? `Gastaste ${money(dif)} más` : dif < 0 ? `Gastaste ${money(-dif)} menos` : 'Gastaste lo mismo';
-  return `<div class="infl ${c2}"><span class="ii">${dif > 0 ? '▲' : dif < 0 ? '▼' : '='}</span><div><small>${cap(esc(nom(m1)))} vs. ${esc(nom(m0))}${hasta < 31 ? ` (hasta el día ${hasta})` : ''}</small><b>${titulo}</b>${infTxt ? `<small>${infTxt}</small>` : ''}</div></div>`;
+  return `<div class="infl ${c2}"><span class="ii">${dif > 0 ? '▲' : dif < 0 ? '▼' : '='}</span><div><small>${cap(esc(nom(m1)))} vs. ${esc(nom(m0))}</small><b>${titulo}</b>${infTxt ? `<small>${infTxt}</small>` : ''}</div></div>`;
 }
 function graficoCatMes(todos, nombre, tipo){
   const hoy = primerDia(new Date()), meses = [];
