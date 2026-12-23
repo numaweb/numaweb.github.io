@@ -705,6 +705,54 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 .actions button:active{transform:scale(.95);filter:brightness(1.12)}
 #sheet.entra > *:not(.handle):not(.sheet-x){animation:subirIn .44s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--k, 0) * 38ms + 70ms)}
 @keyframes subirIn{from{opacity:0;transform:translateY(14px)}}
+/* Se viene: gastos fijos que vencen pronto */
+.vence{padding:12px 14px!important}
+.vence h3{margin-bottom:6px!important}
+.vence .vr{display:flex;align-items:center;gap:11px;padding:7px 0;border-top:1px solid var(--line)}
+.vence .vr:first-of-type{border-top:0}
+.vence .vr .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.vence .vr .ic svg{width:17px;height:17px}
+.vence .vr .tx{flex:1;min-width:0}.vence .vr .tx b{display:block;font-size:14.5px}.vence .vr .tx small{color:var(--muted);font-size:12.5px}
+.vence .vr .tx small.hoy{color:#f59e0b;font-weight:700}
+.vence .vr .m{font-weight:750;white-space:nowrap}
+/* Inflación en Últimos meses */
+.t-mes .infl{margin:10px 2px 0;font-size:13px;line-height:1.45;color:var(--muted)}
+.t-mes .infl b{color:var(--text)}.t-mes .infl b.up{color:var(--gas)}.t-mes .infl b.down{color:var(--ing)}
+/* Una categoría mes a mes */
+.catmes{margin-top:12px;background:var(--k-mini);border:1px solid var(--k-mini-bd);border-radius:16px;padding:11px 12px}
+.catmes .cmh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px}
+.catmes .cmh b{color:var(--text);font-size:14px}
+.catmes .cmb{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end;height:92px}
+.catmes .cmb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:10.5px;color:var(--muted)}
+.catmes .cmb i{display:block;width:70%;max-width:26px;border-radius:7px 7px 3px 3px;background:var(--c);opacity:.45;min-height:3px}
+.catmes .cmb div.sel i{opacity:1}.catmes .cmb div.sel{color:var(--text);font-weight:700}
+.catmes .cmb small{font-size:9.5px;white-space:nowrap}
+/* Aviso con botón (Deshacer) */
+.toast .tbtn{margin-left:12px;border:0;background:rgba(56,189,248,.18);color:#38bdf8;font:inherit;font-weight:800;font-size:13.5px;padding:6px 11px;border-radius:99px;cursor:pointer}
+.toast.conbtn{display:flex;align-items:center;pointer-events:auto}
+.toast{background:rgba(24,25,30,.96);color:#f5f6f8;border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.toast.conbtn{white-space:nowrap}
+/* Bloqueo con código */
+#lock{position:fixed;inset:0;z-index:100000;background:#000;color:#f5f6f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  padding:calc(var(--safe-t) + 20px) 24px calc(var(--safe-b) + 20px)}
+#lock[hidden]{display:none}
+.pin .pt{font-size:17px;font-weight:650;text-align:center;min-height:24px}
+.pin .ps{font-size:13px;color:#9ca3af;text-align:center;min-height:18px}
+.pin .ps.err{color:#fb7185}
+.pin .dots{display:flex;gap:16px;justify-content:center;margin:14px 0 22px}
+.pin .dots i{width:14px;height:14px;border-radius:50%;border:2px solid #475569;transition:background .15s,border-color .15s}
+.pin .dots i.on{background:#38bdf8;border-color:#38bdf8}
+.pin .dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pin .keys{display:grid;grid-template-columns:repeat(3,72px);gap:14px 22px;justify-content:center}
+.pin .keys button{width:72px;height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#f5f6f8;font:inherit;font-size:28px;font-weight:500;cursor:pointer;transition:background .12s,transform .12s}
+.pin .keys button:active{background:rgba(255,255,255,.22);transform:scale(.94)}
+.pin .keys button.nada{visibility:hidden}
+.pin .keys button.bor{background:transparent;font-size:15px;font-weight:600}
+#sheet .pin .keys button{background:var(--k-field);color:var(--text)}
+#sheet .pin .keys button.bor{background:transparent}
+#sheet .pin .pt{color:var(--text)}
+#lock .olv{background:none;border:0;color:#9ca3af;font:inherit;font-size:13.5px;margin-top:6px;cursor:pointer}
 @media (prefers-reduced-motion: reduce){#fCats.anim .chip,#fGuardar.anim,#sheet.entra > *{animation:none}#sheet #fTipo::before,#sheet,.actions{transition:none}}
 #sheet[data-tipo=Gasto] .amount input{color:var(--gas)}
 #sheet .amount .mon,#sheet .amount > span{color:var(--k-hero-lbl)}
@@ -774,6 +822,7 @@ window.addEventListener('load',function(){setTimeout(fin,Math.max(0,700-(Date.no
 <div class="sheet-bg" data-act="cerrar"></div>
 <section class="sheet" id="sheet"></section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="lock" hidden></div>
 
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
@@ -963,6 +1012,13 @@ function toastMov(tipo, monto, cat, nota, fecha){
   requestAnimationFrame(() => el.classList.add('show'));
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3000);
 }
+function toastAccion(t, boton, fn){
+  const el = $('#toast'); el.className = 'toast conbtn'; el.textContent = t;
+  const b = document.createElement('button'); b.className = 'tbtn'; b.type = 'button'; b.textContent = boton;
+  b.onclick = e => { e.stopPropagation(); clearTimeout(toastT); el.classList.remove('show'); fn(); };
+  el.appendChild(b); requestAnimationFrame(() => el.classList.add('show'));
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 5000);
+}
 function toast(t){ const el = $('#toast'); el.className = 'toast'; el.textContent = t; el.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2800); }
 async function copiar(t){
@@ -1067,6 +1123,7 @@ const sb = configurado && window.supabase
 
 let modo = 'cargando';     // cargando | auth | app | demo | sinconfig
 let authVista = 'login';   // login | registro | olvido | listo
+let pinRevisado = false;
 let user = null;           // {id, email}
 let D = vacio();           // datos del usuario actual
 const ui = { mes: primerDia(new Date()), catTipo: 'Gasto', catSel: null, vista: 'panel', movFiltro: 'Todos', movBusca: '' };
@@ -1303,6 +1360,11 @@ async function sincronizar(manual){
       const {error} = await sb.from('categorias').upsert(cs, {onConflict: 'user_id,tipo,nombre', ignoreDuplicates: true});
       if (error) throw error;
     }
+    const lm = enviados.filter(o => o.op === 'lim').pop();
+    if (lm) {
+      const {error} = await sb.from('preferencias').upsert({limites: lm.item.limites || {}, actualizado: new Date().toISOString()}, {onConflict: 'user_id'});
+      if (error) throw error;
+    }
     const k = new Set(enviados.map(keyOp));
     D.queue = D.queue.filter(o => !k.has(keyOp(o)));
     guardar();
@@ -1315,6 +1377,14 @@ async function sincronizar(manual){
     if (perfil.error) throw perfil.error;
     if (categorias.error) throw categorias.error;
     D.perfil = perfil.data; D.categorias = categorias.data;
+    // límites guardados en la cuenta (si falla, se siguen usando los del teléfono)
+    try {
+      const pref = await sb.from('preferencias').select('limites').maybeSingle();
+      if (!pref.error && !D.queue.some(o => o.op === 'lim')) {
+        if (pref.data) LS.set(claveLim(), pref.data.limites || {});
+        else if (Object.keys(limites()).length) D.queue.push({op: 'lim', item: {id: 'lim', limites: limites()}});
+      }
+    } catch (e) {}
 
     // 3) Interpretar lo que llegó por el atajo
     const ent = await sb.from('entradas_atajo').select('id, fecha, texto').eq('procesada', false).limit(500);
@@ -1452,6 +1522,7 @@ function render(){
   if (modo === 'sinconfig') return renderSinConfig();
   if (modo === 'auth') return renderAuth();
   renderEstado();
+  if (modo === 'app' && !pinRevisado) { pinRevisado = true; bloquearSiHaceFalta(); }
   $('#actions').hidden = ui.vista === 'fijos';
   if (ui.vista === 'movimientos') return renderMovimientos();
   if (ui.vista === 'fijos') return renderFijos();
@@ -1661,7 +1732,7 @@ function graficoMensual(todos){
   }
   return `<div class="card t-mes"><h3>Últimos meses ${pill}</h3>
     <div class="mbox"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gastos de los últimos 6 meses"><defs><linearGradient id="gBar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient></defs>${linea}${barras}</svg>
-    ${prom ? `<div class="mleg"><span class="mprom"><i class="lavg"></i>Promedio mensual <b>${plataCorta(prom)}</b></span></div>` : ''}</div></div>`;
+    ${prom ? `<div class="mleg"><span class="mprom"><i class="lavg"></i>Promedio mensual <b>${plataCorta(prom)}</b></span></div>` : ''}</div>${textoInflacion(todos)}</div>`;
 }
 /** Anillo con la distribución por categoría del mes elegido */
 function graficoCategorias(arr, tot){
@@ -1726,6 +1797,11 @@ function tarjetaAhorro(){
 /* ---------- Límites por categoría: cuánto querés gastar como máximo por mes ---------- */
 const claveLim = () => 'numa_limites_' + (modo === 'demo' ? 'demo' : (user?.id || 'local'));
 function limites(){ return LS.get(claveLim(), {}); }
+// Se guardan en el teléfono y también en la cuenta, así no se pierden al cambiar de celular o reinstalar
+function guardarLimites(n){
+  LS.set(claveLim(), n);
+  if (modo === 'app' && user) { D.queue = D.queue.filter(o => o.op !== 'lim'); D.queue.push({op: 'lim', item: {id: 'lim', limites: n}}); guardar(); sincronizar(); }
+}
 function gastoCat(cat, mes){ return movimientos().filter(m => m.tipo === 'Gasto' && m.categoria === cat && mismoMes(new Date(m.fecha), mes)).reduce((a, m) => a + ars(m), 0); }
 function estadoLim(cat, mes){
   const lim = Number(limites()[cat]) || 0; if (!lim) return null;
@@ -1762,7 +1838,7 @@ function abrirLimites(){
   $('#limOk', s).onclick = () => {
     const n = {};
     s.querySelectorAll('input[data-cat]').forEach(i => { const v = Number(i.value.replace(/\D/g, '')); if (v > 0) n[i.dataset.cat] = v; });
-    LS.set(claveLim(), n); cerrarSheet(); render(); toast(Object.keys(n).length ? '✓ Límites guardados' : 'Sin límites');
+    guardarLimites(n); cerrarSheet(); render(); toast(Object.keys(n).length ? '✓ Límites guardados' : 'Sin límites');
   };
 }
 
@@ -1791,6 +1867,129 @@ function abrirPase(){
     if (modo === 'demo') aplicarDemo();
     guardar(); cerrarSheet(); render(); toast(`✓ ${money(n)} ${dir === 'aEfectivo' ? 'pasados a efectivo' : 'pasados al banco'}`); sincronizar();
   };
+}
+
+/* ---------- Bloqueo con código: 4 números al abrir la app (se guarda solo en este teléfono, cifrado) ---------- */
+async function hashPin(pin, sal){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sal + ':' + pin));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const pinGuardado = () => VITRINA ? null : LS.get('numa_pin', null);
+function tecladoPin(box, titulo, sub, alCompletar){
+  let v = '';
+  box.innerHTML = `<div class="pin"><div class="pt">${esc(titulo)}</div><div class="ps">${esc(sub || '')}</div>
+    <div class="dots">${'<i></i>'.repeat(4)}</div>
+    <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('')}
+      <button type="button" class="nada" tabindex="-1"></button><button type="button" data-k="0">0</button><button type="button" class="bor" data-k="b">Borrar</button></div></div>`;
+  const dots = box.querySelectorAll('.dots i'), ps = box.querySelector('.ps');
+  const pintar = () => dots.forEach((d, i) => d.classList.toggle('on', i < v.length));
+  const api = {
+    error(msg){ v = ''; pintar(); ps.textContent = msg; ps.classList.add('err'); const d = box.querySelector('.dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); },
+    titulo(t, st){ box.querySelector('.pt').textContent = t; ps.textContent = st || ''; ps.classList.remove('err'); v = ''; pintar(); }
+  };
+  box.querySelector('.keys').onclick = e => {
+    const k = e.target.closest('button')?.dataset.k; if (k == null) return;
+    if (k === 'b') v = v.slice(0, -1); else if (v.length < 4) v += k;
+    pintar();
+    if (v.length === 4) { const listo = v; setTimeout(() => alCompletar(listo, api), 120); }
+  };
+  return api;
+}
+function bloquearSiHaceFalta(){
+  const p = pinGuardado(); if (!p || modo !== 'app') return;
+  const lk = $('#lock'); if (!lk.hidden) return;
+  document.activeElement?.blur();
+  lk.hidden = false;
+  lk.innerHTML = '<svg class="mark" viewBox="230 200 564 624" width="54" height="54" aria-hidden="true"><path fill="#f5f6f8" d="M300 440 L400 446 L724 790 L628 782 Z"/><rect fill="#f5f6f8" x="262" y="430" width="150" height="364" rx="44"/><rect x="612" y="230" width="150" height="564" rx="44" fill="#3b82f6"/></svg><div id="lockPad"></div><button class="olv" id="lockOlv">¿Te olvidaste el código? Cerrar sesión</button>';
+  tecladoPin($('#lockPad'), 'Ingresá tu código', '', async (pin, api) => {
+    if (await hashPin(pin, p.s) === p.h) { lk.hidden = true; lk.innerHTML = ''; }
+    else api.error('Código incorrecto');
+  });
+  $('#lockOlv').onclick = () => { LS.del('numa_pin'); lk.hidden = true; lk.innerHTML = ''; if (sb) sb.auth.signOut(); };
+}
+function abrirPinConfig(){
+  const p = pinGuardado();
+  const s = abrirSheet(`<h2>Bloqueo con código</h2>
+    <p class="msg" style="color:var(--muted);margin-top:-4px">${p ? 'Numa te pide el código al abrirla. Ingresá el código actual para cambiarlo o sacarlo.' : 'Cuando abras Numa te va a pedir un código de 4 números, así nadie ve tus finanzas si agarra tu celu.'}</p>
+    <div id="pinBox" style="margin-top:8px"></div>`);
+  const box = $('#pinBox', s);
+  const nuevo = () => {
+    let primero = null;
+    const api = tecladoPin(box, 'Elegí un código', '4 números', async (pin, api) => {
+      if (!primero) { primero = pin; api.titulo('Repetilo', 'Para confirmar'); return; }
+      if (pin !== primero) { primero = null; api.titulo('Elegí un código', '4 números'); api.error('No coinciden, probá de nuevo'); return; }
+      const sal = Math.random().toString(36).slice(2, 10);
+      LS.set('numa_pin', {s: sal, h: await hashPin(pin, sal)});
+      cerrarSheet(); toast('✓ Bloqueo activado');
+    });
+  };
+  if (!p) return nuevo();
+  tecladoPin(box, 'Código actual', '', async (pin, api) => {
+    if (await hashPin(pin, p.s) !== p.h) return api.error('Código incorrecto');
+    box.innerHTML = `<button class="primary" id="pinCambiar">Cambiar código</button><button class="danger" id="pinSacar">Sacar el bloqueo</button>`;
+    $('#pinCambiar', s).onclick = nuevo;
+    $('#pinSacar', s).onclick = () => { LS.del('numa_pin'); cerrarSheet(); toast('Bloqueo desactivado'); };
+  });
+}
+
+/* ---------- Se viene: gastos fijos que vencen en los próximos días ---------- */
+function tarjetaVence(){
+  const hoy = new Date(); if (!mismoMes(ui.mes, hoy)) return '';
+  const h0 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()), actual = mesClave(hoy);
+  const lista = (D.fijos || []).filter(f => f.activo !== false && f.tipo === 'Gasto').map(f => {
+    let y = hoy.getFullYear(), m = hoy.getMonth();
+    if ((f.ultimo_mes || '') >= actual) m += 1;            // este mes ya se cargó: el próximo es el mes que viene
+    const dias = new Date(y, m + 1, 0).getDate(), venc = new Date(y, m, Math.min(f.dia, dias));
+    return {f, venc, faltan: Math.round((venc - h0) / 864e5)};
+  }).filter(x => x.faltan >= 0 && x.faltan <= 5).sort((a, b) => a.faltan - b.faltan).slice(0, 4);
+  if (!lista.length) return '';
+  const cuando = n => n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : `En ${n} días`;
+  return `<div class="card vence"><h3>Se viene</h3>${lista.map(({f, faltan}) => { const ci = catIco(f.categoria, 'Gasto');
+    return `<div class="vr"><span class="ic" style="--c:${ci.color}">${ci.svg}</span><div class="tx"><b>${esc(f.nombre)}</b>
+      <small class="${faltan <= 1 ? 'hoy' : ''}">${cuando(faltan)} · ${esc(f.medio)}</small></div><span class="m num">${f.moneda === 'USD' ? plataUSD(f.monto) : money(f.monto)}</span></div>`; }).join('')}</div>`;
+}
+
+/* ---------- Inflación mensual (INDEC, vía ArgentinaDatos): para ver si gastaste más de verdad ---------- */
+let IPC = LS.get('numa_ipc', null), ipcPedido = 0;   // {t, m: {'2026-11': 2.4}}
+async function actualizarIPC(){
+  if (IPC && Date.now() - IPC.t < 12 * 3600e3) return;
+  if (Date.now() - ipcPedido < 60e3) return; ipcPedido = Date.now();
+  try {
+    const r = await fetch('https://api.argentinadatos.com/v1/finanzas/indices/inflacion');
+    if (!r.ok) return;
+    const j = await r.json(); if (!Array.isArray(j)) return;
+    const m = {}; j.slice(-36).forEach(x => { if (x && x.fecha && isFinite(x.valor)) m[String(x.fecha).slice(0, 7)] = Number(x.valor); });
+    if (!Object.keys(m).length) return;
+    IPC = {t: Date.now(), m}; LS.set('numa_ipc', IPC);
+    if ((modo === 'app' || modo === 'demo') && ui.vista === 'panel' && !document.body.classList.contains('sheet-open')) render();
+  } catch (e) {}
+}
+function textoInflacion(todos){
+  if (!IPC || !IPC.m) return '';
+  const hoy = new Date();
+  // un mes terminado contra el anterior (el mes en curso todavía no está completo)
+  let m1 = primerDia(ui.mes); if (mismoMes(m1, hoy)) m1 = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+  const m0 = new Date(m1.getFullYear(), m1.getMonth() - 1, 1);
+  const g = mes => todos.filter(x => x.tipo === 'Gasto' && !esPase(x) && mismoMes(new Date(x.fecha), mes)).reduce((a, x) => a + ars(x), 0);
+  const g1 = g(m1), g0 = g(m0); if (!g1 || !g0) return '';
+  const inf = IPC.m[mesClave(m1)]; if (!(inf >= -5 && inf < 100)) return '';
+  const nom = d => d.toLocaleDateString('es-AR', {month: 'long'});
+  const nom1 = nom(m1);
+  const nom0 = nom(m0);
+  const var1 = (g1 / g0 - 1) * 100, real = ((g1 / g0) / (1 + inf / 100) - 1) * 100;
+  const f = v => Math.abs(v).toLocaleString('es-AR', {maximumFractionDigits: 1});
+  const cls = real > 0.5 ? 'up' : real < -0.5 ? 'down' : '';
+  return `<p class="infl">En ${esc(nom1)} gastaste <b>${f(var1)}% ${var1 >= 0 ? 'más' : 'menos'}</b> que en ${esc(nom0)}. La inflación fue de ${f(inf)}%, así que en realidad gastaste
+    <b class="${cls}">${Math.abs(real) < 0.5 ? 'lo mismo' : f(real) + '% ' + (real > 0 ? 'más' : 'menos')}</b>.</p>`;
+}
+function graficoCatMes(todos, nombre, tipo){
+  const hoy = primerDia(new Date()), meses = [];
+  for (let i = 5; i >= 0; i--) meses.push(new Date(hoy.getFullYear(), hoy.getMonth() - i, 1));
+  const vals = meses.map(m => todos.filter(x => x.tipo === tipo && x.categoria === nombre && !esPase(x) && mismoMes(new Date(x.fecha), m)).reduce((a, x) => a + ars(x), 0));
+  const max = Math.max(...vals, 1), ci = catIco(nombre, tipo);
+  const conDatos = vals.filter(v => v > 0), prom = conDatos.length ? conDatos.reduce((a, b) => a + b, 0) / conDatos.length : 0;
+  return `<div class="catmes" style="--c:${ci.color}"><div class="cmh"><b>${esc(nombre)} mes a mes</b><span>Promedio ${plataCorta(prom)}</span></div>
+    <div class="cmb">${vals.map((v, i) => `<div class="${mismoMes(meses[i], ui.mes) ? 'sel' : ''}"><small>${v ? plataCorta(v) : ''}</small><i style="height:${Math.max(3, v / max * 62).toFixed(0)}px"></i>${cap(meses[i].toLocaleDateString('es-AR', {month: 'short'}).replace('.', ''))}</div>`).join('')}</div></div>`;
 }
 
 /* ---------- Resumen del mes que terminó (se muestra la primera semana del mes) ---------- */
@@ -1899,6 +2098,7 @@ function renderPanel(){
     </div>
     ${bannerInstalar()}
     ${revisarHtml}
+    ${tarjetaVence()}
     <div class="tablero">
     ${tarjetaResumen(todos)}
     <div class="card hero t-hero">
@@ -1923,6 +2123,7 @@ function renderPanel(){
       ${graficoCategorias(arr, tot)}
       ${arr.length ? `<div class="catlist${ui.catAbierta ? '' : ' cerrada'}">${catsHtml}</div>
       <button class="vermas" data-act="catver">${ui.catAbierta ? 'Ocultar detalle' : `Ver detalle de las ${arr.length} categorías`}</button>` : catsHtml}
+      ${ui.catSel && arr.some(([n]) => n === ui.catSel) ? graficoCatMes(todos, ui.catSel, ui.catTipo) : ''}
     </div>
     ${tarjetaCredito()}
     ${tarjetaAhorro()}
@@ -2656,13 +2857,20 @@ function abrirDetalle(id){
   else $('#dEditar', s).onclick = () => abrirForm(m.tipo, {...m, editar: true});
   confirmarConDobleToque($('#dBorrar', s), 'Tocá de nuevo para eliminar', () => {
     const ids = esPase(m) && /-[ab]$/.test(id) ? [id.slice(0, -2) + '-a', id.slice(0, -2) + '-b'] : [id];
+    const copias = ids.map(i => movimientos().find(x => x.id === i)).filter(Boolean).map(x => { const c = {...x}; delete c.pendiente; return c; });
     ids.forEach(id => {
       D.queue = D.queue.filter(o => !(o.op === 'edit' && o.item.id === id));
       const enCola2 = D.queue.findIndex(o => o.op === 'add' && o.item.id === id);
       if (enCola2 >= 0) D.queue.splice(enCola2, 1); else if (movimientos().some(x => x.id === id)) D.queue.push({op:'del', id});
     });
     if (modo === 'demo') aplicarDemo();
-    guardar(); cerrarSheet(); render(); toast('Movimiento eliminado'); sincronizar();
+    guardar(); cerrarSheet(); render(); sincronizar();
+    toastAccion('Movimiento eliminado', 'Deshacer', () => {
+      D.queue = D.queue.filter(o => !(o.op === 'del' && ids.includes(o.id)));
+      copias.forEach(c => { if (!movimientos().some(x => x.id === c.id)) D.queue.push({op: 'add', item: c}); });
+      if (modo === 'demo') aplicarDemo();
+      guardar(); render(); sincronizar(); toast('✓ Movimiento recuperado');
+    });
   });
 }
 
@@ -2712,6 +2920,7 @@ function abrirAjustes(){
     <div class="lbl2">Exportar a Excel</div>
     <div class="btnrow"><button class="ghost" data-act="exportar" data-m="1">Este mes</button><button class="ghost" data-act="exportar" data-m="0">Todo</button></div>
     <button class="ghost" data-act="limeditar">Límites por categoría</button>
+    ${demo ? '' : `<button class="ghost" data-act="pinconf">${pinGuardado() ? 'Bloqueo con código: activado' : 'Bloquear Numa con un código'}</button>`}
     <button class="ghost" data-act="verguia">Ver la guía de bienvenida</button>
     <div class="lbl2">Dólares</div>
     <div class="seg big"><button class="${CON_DOLARES ? '' : 'on'}" data-act="dolares" data-v="0">Ocultar</button><button class="${CON_DOLARES ? 'on' : ''}" data-act="dolares" data-v="1">Mostrar</button></div>
@@ -2856,6 +3065,7 @@ document.addEventListener('click', e => {
   else if (a === 'ahover') abrirAhorro();
   else if (a === 'limeditar') abrirLimites();
   else if (a === 'pase') abrirPase();
+  else if (a === 'pinconf') abrirPinConfig();
   else if (a === 'exportar') { cerrarSheet(); exportarCSV(b.dataset.m === '1'); }
   else if (a === 'premium') toast('Muy pronto vas a poder pagar con Mercado Pago');
   else if (a === 'copiarclave') { const k = D.perfil?.clave_atajo; if (k) copiar(k).then(ok => toast(ok ? '✓ Clave copiada' : 'No se pudo copiar')); }
@@ -2896,15 +3106,17 @@ document.addEventListener('focusin', e => {
 let ocultaDesde = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { ocultaDesde = Date.now(); return; }
+  const ocultoMucho = ocultaDesde && Date.now() - ocultaDesde > 60e3;
   if (ocultaDesde && Date.now() - ocultaDesde > 1500 && (modo === 'app' || modo === 'demo')) {
     if (ui.vista === 'panel' && !document.body.classList.contains('sheet-open') && !tourActivo) {
       subirArriba(); animarEntrada = true; animHasta = 0; render();
     }
   }
   ocultaDesde = 0;
-  sincronizar(); actualizarDolar();
+  sincronizar(); actualizarDolar(); actualizarIPC();
+  if (ocultoMucho) bloquearSiHaceFalta();
 });
-actualizarDolar();
+actualizarDolar(); actualizarIPC();
 setInterval(() => { if (D.queue.length && navigator.onLine) sincronizar(); }, 20000);
 
 function abrirNuevaContrasena(){
