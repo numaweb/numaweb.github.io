@@ -693,7 +693,18 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 @keyframes chipIn{from{opacity:0;transform:translateY(8px) scale(.94)}}
 #fGuardar.anim{animation:btnIn .35s ease both}
 @keyframes btnIn{from{opacity:.4;transform:scale(.97)}}
-@media (prefers-reduced-motion: reduce){#fCats.anim .chip,#fGuardar.anim{animation:none}#sheet #fTipo::before{transition:none}}
+/* Abrir el panel con fluidez: los botones bajan, el panel sube con rebote suave y el contenido entra en cascada */
+@media (max-width:759px){
+  #sheet{transition:transform .48s cubic-bezier(.2,1.08,.3,1)}
+  .actions{transition:transform .38s cubic-bezier(.2,.9,.25,1),opacity .25s}
+  body.sheet-open .actions{transform:translateY(40px);opacity:0;pointer-events:none}
+}
+.sheet-bg{transition:opacity .35s ease}
+.actions button{transition:transform .18s cubic-bezier(.2,.9,.25,1),filter .18s,box-shadow .18s}
+.actions button:active{transform:scale(.95);filter:brightness(1.12)}
+#sheet.entra > *:not(.handle):not(.sheet-x){animation:subirIn .44s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--k, 0) * 38ms + 70ms)}
+@keyframes subirIn{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion: reduce){#fCats.anim .chip,#fGuardar.anim,#sheet.entra > *{animation:none}#sheet #fTipo::before,#sheet,.actions{transition:none}}
 #sheet[data-tipo=Gasto] .amount input{color:var(--gas)}
 #sheet .amount .mon,#sheet .amount > span{color:var(--k-hero-lbl)}
 #sheet[data-tipo=Gasto] .amount .mon,#sheet[data-tipo=Gasto] .amount > span{color:var(--gas)}
@@ -2201,6 +2212,9 @@ function filaHtml(m, conFecha){
 function abrirSheet(html, tipo){
   const s = $('#sheet');
   s.innerHTML = '<div class="handle"></div><button class="sheet-x" data-act="cerrar" aria-label="Cerrar">' + ico('cerrar') + '</button>' + html;
+  [...s.children].forEach((el, i) => el.style.setProperty('--k', Math.min(9, Math.max(0, i - 2))));
+  s.classList.remove('entra'); void s.offsetWidth; s.classList.add('entra');
+  clearTimeout(s._entra); s._entra = setTimeout(() => s.classList.remove('entra'), 1000);
   if (tipo) s.dataset.tipo = tipo; else delete s.dataset.tipo;
   s.onclick = null;
   document.body.classList.add('sheet-open');
