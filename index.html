@@ -3143,7 +3143,7 @@ function descargarAtajo(archivo){
 /** Abre el atajo pasándole la clave: el atajo la guarda y queda conectado (sirve para todos los atajos de Numa). */
 /* Prueba gratis de los atajos: 7 días desde el registro (el servidor controla lo mismo en numa_anotar).
    Premium es un pago único que desbloquea los atajos para siempre. LINK_PAGO: link de pago de Mercado Pago. */
-const PRUEBA_DIAS = 7, PRECIO_PREMIUM = 9900, LINK_PAGO = 'https://link.mercadopago.com.ar/numaweb';
+const PRUEBA_DIAS = 7, PRECIO_PREMIUM = 9900, LINK_PAGO = 'https://mpago.la/1Tmjm6d';
 function estadoPlan(){
   const p = D.perfil || {};
   if (p.plan === 'premium') return {premium: true, dias: 0};
@@ -3205,7 +3205,7 @@ document.addEventListener('click', e => {
   else if (a === 'deudas') abrirDeudas();
   else if (a === 'deudasmenu') { cerrarMenu(); abrirDeudas(); }
   else if (a === 'exportar') { cerrarSheet(); exportarCSV(b.dataset.m === '1'); }
-  else if (a === 'premium') { if (LINK_PAGO) { toast('Pagá ' + money(PRECIO_PREMIUM) + ' y en el mensaje poné tu mail de Numa'); setTimeout(() => window.open(LINK_PAGO, '_blank'), 1200); } else toast('Muy pronto vas a poder pagar con Mercado Pago'); }
+  else if (a === 'premium') { if (LINK_PAGO) { toast('Si podés, pagá con el mismo mail que usás en Numa'); setTimeout(() => window.open(LINK_PAGO, '_blank'), 1200); } else toast('Muy pronto vas a poder pagar con Mercado Pago'); }
   else if (a === 'copiarclave') { const k = D.perfil?.clave_atajo; if (k) copiar(k).then(ok => toast(ok ? '✓ Clave copiada' : 'No se pudo copiar')); }
   else if (a === 'revborrar') { D.revisar = D.revisar.filter(r => r.id !== b.dataset.id); guardar(); render(); }
   else if (a === 'revcargar') { const r = D.revisar.find(x => x.id === b.dataset.id); if (r) abrirForm('Gasto', {id: r.id, nota: r.texto, fecha: r.fecha, ...interpretarFrase(r.texto, cats())}); }
