@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- Barra de la hora sólida (toma el color del tema): la app no pasa por debajo y el iPhone no difumina la cabecera -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Numa">
 <meta name="theme-color" content="#000000">
 <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
@@ -704,11 +705,6 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 .actions button:active{transform:scale(.95);filter:brightness(1.12)}
 #sheet.entra > *:not(.handle):not(.sheet-x){animation:subirIn .44s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--k, 0) * 38ms + 70ms)}
 @keyframes subirIn{from{opacity:0;transform:translateY(14px)}}
-/* iPhone (iOS 26): el sistema difumina una franja debajo de la hora y la batería. Con la app instalada, la cabecera
-   arranca un poco más abajo para quedar fuera de esa franja: arriba de todo se ve nítida y solo se difumina al bajar. */
-@media (display-mode: standalone) and (max-width:759px){
-  body.en-app #app{padding-top:calc(var(--safe-t) + 46px)}
-}
 @media (prefers-reduced-motion: reduce){#fCats.anim .chip,#fGuardar.anim,#sheet.entra > *{animation:none}#sheet #fTipo::before,#sheet,.actions{transition:none}}
 #sheet[data-tipo=Gasto] .amount input{color:var(--gas)}
 #sheet .amount .mon,#sheet .amount > span{color:var(--k-hero-lbl)}
