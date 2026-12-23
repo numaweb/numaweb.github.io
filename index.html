@@ -680,6 +680,20 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 #sheet.kb .amount input{font-size:46px}
 #sheet.kb .lbl2{margin-top:12px}
 #sheet #fTipo,#sheet #xTipo{margin-right:46px}
+/* Gasto / Ingreso: la pastilla se desliza y los colores cambian suave */
+#sheet #fTipo{position:relative;isolation:isolate}
+#sheet #fTipo::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 4px);border-radius:9px;z-index:-1;
+  transition:transform .38s cubic-bezier(.3,1.25,.4,1),background-color .3s,box-shadow .3s}
+#sheet[data-tipo=Gasto] #fTipo::before{background:var(--gas-bg);box-shadow:inset 0 0 0 1px var(--gas)}
+#sheet[data-tipo=Ingreso] #fTipo::before{transform:translateX(calc(100% + 2px));background:var(--ing-bg);box-shadow:inset 0 0 0 1px var(--ing)}
+#sheet[data-tipo] #fTipo button.on{background:transparent;box-shadow:none}
+#sheet #fTipo button{transition:color .3s}
+#sheet .amount input,#sheet .amount .mon,#sheet .amount > span{transition:color .3s}
+#fCats.anim .chip{animation:chipIn .34s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i) * 25ms)}
+@keyframes chipIn{from{opacity:0;transform:translateY(8px) scale(.94)}}
+#fGuardar.anim{animation:btnIn .35s ease both}
+@keyframes btnIn{from{opacity:.4;transform:scale(.97)}}
+@media (prefers-reduced-motion: reduce){#fCats.anim .chip,#fGuardar.anim{animation:none}#sheet #fTipo::before{transition:none}}
 #sheet[data-tipo=Gasto] .amount input{color:var(--gas)}
 #sheet .amount .mon,#sheet .amount > span{color:var(--k-hero-lbl)}
 #sheet[data-tipo=Gasto] .amount .mon,#sheet[data-tipo=Gasto] .amount > span{color:var(--gas)}
@@ -2240,7 +2254,9 @@ function abrirForm(tipo, pre){
   if (pre.editar && pre.monto) monto.value = String(pre.monto).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const ancho = () => { monto.style.width = Math.max(1, (monto.value || '0').length * 0.62 + 0.3) + 'em'; };
 
+  let tipoAnt = st.tipo;
   const pintar = () => {
+    const cambio = tipoAnt !== st.tipo; tipoAnt = st.tipo;
     s.dataset.tipo = st.tipo;
     s.querySelectorAll('#fTipo button').forEach(b => b.classList.toggle('on', b.dataset.t === st.tipo));
     if (st.tipo !== 'Gasto' && st.medio === 'Tarjeta') st.medio = 'Transferencia';
@@ -2248,8 +2264,9 @@ function abrirForm(tipo, pre){
     pintarTj();
     const lista = cats().filter(c => c.tipo === st.tipo);
     if (!lista.find(c => c.nombre === st.cat)) st.cat = lista[0]?.nombre || 'Otros';
-    $('#fCats', s).innerHTML = lista.map(c =>
-      `<button type="button" class="chip ${c.nombre === st.cat ? 'on' : ''}" data-cat="${esc(c.nombre)}" style="--c:${estiloCat(c.nombre, c.icono).color}">${ico(estiloCat(c.nombre, c.icono).icono)}${esc(c.nombre)}</button>`).join('');
+    $('#fCats', s).innerHTML = lista.map((c, i) =>
+      `<button type="button" class="chip ${c.nombre === st.cat ? 'on' : ''}" data-cat="${esc(c.nombre)}" style="--c:${estiloCat(c.nombre, c.icono).color};--i:${i}">${ico(estiloCat(c.nombre, c.icono).icono)}${esc(c.nombre)}</button>`).join('');
+    if (cambio) ['#fCats', '#fGuardar'].forEach(q => { const el = $(q, s); el.classList.remove('anim'); void el.offsetWidth; el.classList.add('anim'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('anim'), 700); });
     $('#fCatOtra', s).style.display = st.cat === 'Otros' ? '' : 'none';
     $('#fGuardar', s).textContent = pre.editar ? 'Guardar cambios' : st.tipo === 'Gasto' ? 'Guardar gasto' : 'Guardar ingreso';
     $('#fMon', s).textContent = st.moneda === 'USD' ? 'US$' : '$';
