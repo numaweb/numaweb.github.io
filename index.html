@@ -720,7 +720,7 @@ svg.i{width:20px;height:20px;flex:none;display:block}
 .t-mes .infl .ii{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:14px;font-weight:800;background:rgba(148,163,184,.15);color:var(--muted)}
 .t-mes .infl.up .ii{background:var(--gas-bg);color:var(--gas)}.t-mes .infl.down .ii{background:var(--ing-bg);color:var(--ing)}
 .t-mes .infl b{display:block;font-size:17px;line-height:1.25;color:var(--text);margin:1px 0}.t-mes .infl.up b{color:var(--gas)}.t-mes .infl.down b{color:var(--ing)}
-.t-mes .infl .ii{font-size:18px}
+.t-mes .infl .ii{font-size:14px}
 .t-mes .infl small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 /* Una categoría mes a mes */
 .catmes{margin-top:12px;background:var(--k-mini);border:1px solid var(--k-mini-bd);border-radius:16px;padding:11px 12px}
@@ -1976,23 +1976,25 @@ async function actualizarIPC(){
   } catch (e) {}
 }
 function textoInflacion(todos){
-  if (!IPC || !IPC.m) return '';
-  const hoy = new Date();
-  // un mes terminado contra el anterior (el mes en curso todavía no está completo)
-  let m1 = primerDia(ui.mes); if (mismoMes(m1, hoy)) m1 = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
-  const m0 = new Date(m1.getFullYear(), m1.getMonth() - 1, 1);
-  const g = mes => todos.filter(x => x.tipo === 'Gasto' && !esPase(x) && mismoMes(new Date(x.fecha), mes)).reduce((a, x) => a + ars(x), 0);
+  // Mismo mes que el cartel de arriba: el elegido contra el anterior (si es el mes en curso, hasta el mismo día)
+  const hoy = new Date(), m1 = primerDia(ui.mes), m0 = new Date(m1.getFullYear(), m1.getMonth() - 1, 1);
+  const hasta = mismoMes(m1, hoy) ? hoy.getDate() : 31;
+  const g = mes => todos.filter(x => { const d = new Date(x.fecha); return x.tipo === 'Gasto' && !esPase(x) && mismoMes(d, mes) && d.getDate() <= hasta; }).reduce((a, x) => a + ars(x), 0);
   const g1 = g(m1), g0 = g(m0); if (!g1 || !g0) return '';
-  const inf = IPC.m[mesClave(m1)]; if (!(inf >= -5 && inf < 100)) return '';
   const nom = d => d.toLocaleDateString('es-AR', {month: 'long'});
-  const nom1 = nom(m1);
-  const nom0 = nom(m0);
-  const var1 = (g1 / g0 - 1) * 100, real = ((g1 / g0) / (1 + inf / 100) - 1) * 100;
   const f = v => Math.abs(v).toLocaleString('es-AR', {maximumFractionDigits: 1});
-  const cls = real > 1 ? 'up' : real < -1 ? 'down' : 'igual';
-  const titulo = cls === 'up' ? 'Gastaste más' : cls === 'down' ? 'Gastaste menos' : 'Gastaste igual';
-  const ic = cls === 'up' ? '👎' : cls === 'down' ? '👍' : '👌';
-  return `<div class="infl ${cls}"><span class="ii">${ic}</span><div><small>${cap(esc(nom1))} comparado con ${esc(nom0)}</small><b>${titulo}</b><small>Ya está descontada la inflación</small></div></div>`;
+  // inflación del mes elegido; si todavía no salió (el INDEC la publica a mitad del mes siguiente), la última que haya
+  let infTxt = '';
+  if (IPC && IPC.m) {
+    const k = mesClave(m1), ult = Object.keys(IPC.m).sort().filter(x => x <= k).pop();
+    if (ult && IPC.m[ult] >= -5 && IPC.m[ult] < 100) {
+      const [y, mm] = ult.split('-').map(Number);
+      infTxt = `La inflación de ${esc(nom(new Date(y, mm - 1, 1)))} fue ${f(IPC.m[ult])}%`;
+    }
+  }
+  const dif = g1 - g0, c2 = dif > 0 ? 'up' : dif < 0 ? 'down' : 'igual';
+  const titulo = dif > 0 ? `Gastaste ${money(dif)} más` : dif < 0 ? `Gastaste ${money(-dif)} menos` : 'Gastaste lo mismo';
+  return `<div class="infl ${c2}"><span class="ii">${dif > 0 ? '▲' : dif < 0 ? '▼' : '='}</span><div><small>${cap(esc(nom(m1)))} vs. ${esc(nom(m0))}${hasta < 31 ? ` (hasta el día ${hasta})` : ''}</small><b>${titulo}</b>${infTxt ? `<small>${infTxt}</small>` : ''}</div></div>`;
 }
 function graficoCatMes(todos, nombre, tipo){
   const hoy = primerDia(new Date()), meses = [];
