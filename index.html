@@ -1736,9 +1736,9 @@ function graficoMensual(todos){
     const g = mes => todos.filter(x => { const d = new Date(x.fecha); return x.tipo === 'Gasto' && !esPase(x) && mismoMes(d, mes) && d.getDate() <= hasta; }).reduce((a, x) => a + ars(x), 0);
     const g1 = g(m1), g0 = g(m0);
     if (g1 && g0) {
-      const dif = Math.round((g1 - g0) / g0 * 100), nom = m0.toLocaleDateString('es-AR', {month: 'long'});
-      pill = Math.abs(dif) < 3 ? `<span class="mpill">Igual que ${esc(nom)}</span>`
-        : `<span class="mpill ${dif > 0 ? 'mas' : 'menos'}">${dif > 0 ? '▲' : '▼'} ${Math.abs(dif)}% ${dif > 0 ? 'más' : 'menos'} que ${esc(nom)}</span>`;
+      const dif = Math.round((g1 - g0) / g0 * 100), nom = m0.toLocaleDateString('es-AR', {month: 'short'}).replace('.', '');
+      pill = Math.abs(dif) < 3 ? `<span class="mpill">= ${esc(nom)}</span>`
+        : `<span class="mpill ${dif > 0 ? 'mas' : 'menos'}">${dif > 0 ? '▲' : '▼'} ${Math.abs(dif)}% vs ${esc(nom)}</span>`;
     }
   }
   return `<div class="card t-mes"><h3>Últimos meses ${pill}</h3>
