@@ -1591,7 +1591,7 @@ function pasosTour(){
     {sel: pc ? '.top-acc' : '.actions .in', t: 'Cargar en segundos', d: 'Tocá Ingreso o Gasto, poné el monto y listo.' + (CON_DOLARES ? ' Tocá el $ para cargarlo en dólares.' : '') + ' Funciona aunque no tengas señal.'},
     {sel: '#estado', t: 'Todo guardado', d: '“Al día” quiere decir que todo está guardado en tu cuenta. Si dice “sin enviar”, hay algo esperando internet y se manda solo.'},
     {sel: pc ? '.drawer' : '.icon-btn.menu', t: 'Menú', d: 'Acá están todos tus movimientos, los gastos fijos y préstamos que se cargan solos cada mes, y Ajustes.'},
-    {t: 'Cargá sin abrir la app', d: 'Podés tener Ingreso y Gasto en el Centro de control del iPhone: instalalos desde Ajustes, bajá la barra, tocá + › Agregar un control › Atajo y elegí cada uno. Los atajos son gratis los primeros 14 días.', fin: true},
+    {t: 'Cargá sin abrir la app', d: 'Podés tener Ingreso y Gasto en el Centro de control del iPhone: instalalos desde Ajustes, bajá la barra, tocá + › Agregar un control › Atajo y elegí cada uno. Los atajos son gratis los primeros 7 días; después, un pago único y son tuyos para siempre.', fin: true},
   ];
 }
 function iniciarTour(paso){
@@ -2306,7 +2306,7 @@ function tarjetaPlanMenu(){
   const ep = estadoPlan();
   if (ep.premium) return `<div class="dplan ok"><b>Numa Premium</b><small>Tus atajos funcionan sin límite.</small></div>`;
   return `<div class="dplan ${ep.dias > 0 ? '' : 'fin'}"><b>${ep.dias > 0 ? `Prueba gratis: ${ep.dias === 1 ? 'queda 1 día' : `quedan ${ep.dias} días`}` : 'Tu prueba terminó'}</b>
-    <small>${ep.dias > 0 ? 'Después podés seguir con Numa Premium.' : 'Activá Premium para seguir usando los atajos.'}</small>
+    <small>${ep.dias > 0 ? `Después, pago único de ${money(PRECIO_PREMIUM)} y son tuyos para siempre.` : `Desbloquealos para siempre con un pago único de ${money(PRECIO_PREMIUM)}.`}</small>
     <button class="primary" data-act="premium">Activar Premium</button></div>`;
 }
 function abrirMenu(){ pintarMenu(); document.body.classList.add('menu-open'); }
@@ -3031,11 +3031,11 @@ function abrirAjustes(){
       <div class="lbl2">Atajos de iPhone</div>
       <div class="card" style="margin:0">
         <div class="planbox ${ep.premium ? 'ok' : ep.dias > 0 ? '' : 'fin'}">${ep.premium
-          ? '<b>Premium activo</b><small>Tus atajos funcionan sin límite.</small>'
+          ? '<b>Premium activo</b><small>Tus atajos funcionan para siempre.</small>'
           : ep.dias > 0
-            ? `<b>Prueba gratis: te ${ep.dias === 1 ? 'queda 1 día' : `quedan ${ep.dias} días`}</b><small>Después, Numa Premium cuesta ${money(PRECIO_PREMIUM)} por mes. La app sigue gratis.</small>`
-            : `<b>Tu prueba gratis terminó</b><small>Activá Numa Premium (${money(PRECIO_PREMIUM)} por mes) para seguir usando los atajos. Lo que anotes queda guardado en tu iPhone.</small>`}
-          ${ep.premium ? '' : '<button class="primary" data-act="premium">Activar Premium</button>'}</div>
+            ? `<b>Prueba gratis: te ${ep.dias === 1 ? 'queda 1 día' : `quedan ${ep.dias} días`}</b><small>Después, desbloquealos para siempre con un pago único de ${money(PRECIO_PREMIUM)}. La app sigue gratis.</small>`
+            : `<b>Tu prueba gratis terminó</b><small>Desbloquealos para siempre con un pago único de ${money(PRECIO_PREMIUM)}. Lo que anotes queda guardado en tu iPhone.</small>`}
+          ${ep.premium ? '' : `<button class="primary" data-act="premium">Pagar ${money(PRECIO_PREMIUM)} una sola vez</button>`}</div>
 
         <div class="guia" style="margin-top:12px">
           <div class="gp"><i>1</i><div><b>Instalalos</b><small>Tocá cada botón de abajo y después <b>Agregar atajo</b>. Se hace una sola vez.</small></div></div>
@@ -3141,8 +3141,9 @@ function descargarAtajo(archivo){
   location.href = (instalada && /iPhone|iPad|iPod/.test(navigator.userAgent)) ? 'x-safari-' + url : url;
 }
 /** Abre el atajo pasándole la clave: el atajo la guarda y queda conectado (sirve para todos los atajos de Numa). */
-/* Prueba gratis de los atajos: 14 días desde el registro (el servidor controla lo mismo en numa_anotar) */
-const PRUEBA_DIAS = 14, PRECIO_PREMIUM = 2500;
+/* Prueba gratis de los atajos: 7 días desde el registro (el servidor controla lo mismo en numa_anotar).
+   Premium es un pago único que desbloquea los atajos para siempre. LINK_PAGO: link de pago de Mercado Pago. */
+const PRUEBA_DIAS = 7, PRECIO_PREMIUM = 9900, LINK_PAGO = '';
 function estadoPlan(){
   const p = D.perfil || {};
   if (p.plan === 'premium') return {premium: true, dias: 0};
@@ -3204,7 +3205,7 @@ document.addEventListener('click', e => {
   else if (a === 'deudas') abrirDeudas();
   else if (a === 'deudasmenu') { cerrarMenu(); abrirDeudas(); }
   else if (a === 'exportar') { cerrarSheet(); exportarCSV(b.dataset.m === '1'); }
-  else if (a === 'premium') toast('Muy pronto vas a poder pagar con Mercado Pago');
+  else if (a === 'premium') { if (LINK_PAGO) window.open(LINK_PAGO, '_blank'); else toast('Muy pronto vas a poder pagar con Mercado Pago'); }
   else if (a === 'copiarclave') { const k = D.perfil?.clave_atajo; if (k) copiar(k).then(ok => toast(ok ? '✓ Clave copiada' : 'No se pudo copiar')); }
   else if (a === 'revborrar') { D.revisar = D.revisar.filter(r => r.id !== b.dataset.id); guardar(); render(); }
   else if (a === 'revcargar') { const r = D.revisar.find(x => x.id === b.dataset.id); if (r) abrirForm('Gasto', {id: r.id, nota: r.texto, fecha: r.fecha, ...interpretarFrase(r.texto, cats())}); }
