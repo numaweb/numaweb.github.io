@@ -802,6 +802,11 @@ body:has(.auth){background:var(--k-auth)}
 #main .chart .mb.sel .bar{fill:url(#gBar)}
 #main .chart .mb.sel .ml{fill:var(--k-hero-lbl);font-weight:700}
 
+.comp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 6px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.comp .i{width:18px;height:18px}
+.comp.leyendo{opacity:.7;pointer-events:none}
+.comp.leyendo .i{animation:compgira 1s linear infinite}
+@keyframes compgira{to{transform:rotate(360deg)}}
 </style>
 <style>#splash{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
 #splash img{width:24vw;max-width:110px;height:auto;animation:splIn .5s ease both}
@@ -868,6 +873,7 @@ const MEDIOS_GASTO = MEDIOS.concat([['Tarjeta','tarjeta']]);   // la tarjeta de 
 /* Íconos de línea (24x24, trazo). Las categorías se dibujan con su color propio. */
 const ICONS = {
   carrito:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  recibo:'<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 .7V2l-1 .7-3-2-3 2-3-2-3 2-3-2Z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   cubiertos:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
   colectivo:'<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
   alcancia:'<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>',
@@ -2578,6 +2584,73 @@ function abrirSheet(html, tipo){
 })();
 function cerrarSheet(){ document.body.classList.remove('sheet-open'); document.activeElement?.blur(); const sh = $('#sheet'); if (sh) { sh.style.bottom = ''; sh.style.maxHeight = ''; } }
 
+/* ---------- Comprobantes: leer el monto de una captura del banco o billetera ----------
+   Sirve para cualquier banco o billetera: el texto se lee en el teléfono (Tesseract) y la imagen no se sube a ningún lado. */
+let _ocr = null;
+function cargarScript(src){
+  return new Promise((ok, mal) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = mal; document.head.appendChild(t); });
+}
+async function textoDeImagen(archivo){
+  const cdn = window.NUMA_OCR_CDN || 'https://cdn.jsdelivr.net/npm/';
+  const plazo = (pr, ms) => Promise.race([pr, new Promise((_, mal) => setTimeout(() => mal(new Error('tiempo')), ms))]);
+  if (!_ocr) _ocr = plazo((async () => {
+    if (!window.Tesseract) await cargarScript(cdn + 'tesseract.js@5.1.1/dist/tesseract.min.js');
+    return Tesseract.createWorker('spa', 1, {
+      workerPath: cdn + 'tesseract.js@5.1.1/dist/worker.min.js',
+      corePath: cdn + 'tesseract.js-core@5.1.1',
+      langPath: cdn + '@tesseract.js-data/spa/4.0.0_best_int',
+      errorHandler: () => {}
+    });
+  })(), 90000).catch(e => { _ocr = null; throw e; });
+  const w = await _ocr;
+  const {data} = await plazo(w.recognize(archivo), 60000);
+  return data.text || '';
+}
+function numeroAR(t){
+  t = String(t).replace(/\s/g, '');
+  if (/,\d{1,2}$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/\.\d{1,2}$/.test(t)) t = t.replace(/,/g, '');
+  else t = t.replace(/[.,]/g, '');
+  const n = Number(t); return isFinite(n) ? n : 0;
+}
+function leerComprobante(texto){
+  const lin = String(texto).split(/\n+/).map(l => l.trim()).filter(Boolean);
+  const plano = sinAcentos(lin.join('\n')).toLowerCase();
+  const tipo = /(recibiste|te (transfirio|envio|mando)|ingreso de dinero|acreditamos|transferencia recibida|cobraste)/.test(plano) ? 'Ingreso' : 'Gasto';
+  const re = /\$\s*-?\s*(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)/g;
+  const cands = [];
+  lin.forEach((l, i) => {
+    let m; re.lastIndex = 0;
+    while ((m = re.exec(l))) {
+      const v = numeroAR(m[1]); if (!(v > 0)) continue;
+      const ctx = sinAcentos((lin[i - 1] || '') + ' ' + l).toLowerCase();
+      let p = 0;
+      if (/(monto|importe|total|transferiste|enviaste|pagaste|recibiste|te (transfirio|envio))/.test(ctx)) p += 3;
+      if (/(saldo|disponible|comision|costo|limite|tope|reintegro)/.test(ctx)) p -= 4;
+      cands.push({v, p, i});
+    }
+  });
+  if (!cands.length) lin.forEach((l, i) => {
+    const c = sinAcentos(l).toLowerCase();
+    if (/(monto|importe|total)/.test(c)) { const m = l.match(/(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{2})/); if (m) cands.push({v: numeroAR(m[1]), p: 2, i}); }
+  });
+  cands.sort((a, b) => b.p - a.p || a.i - b.i);
+  const monto = cands.length ? Math.round(cands[0].v * 100) / 100 : 0;
+  let quien = '';
+  const claves = tipo === 'Ingreso'
+    ? /^(de|origen|remitente|te transfirio|te envio|enviado por)\b\s*:?\s*(.*)$/i
+    : /^(para|a|destinatario|titular destino|cuenta destino|destino|beneficiario|enviaste a|transferiste a|a nombre de)\b\s*:?\s*(.*)$/i;
+  for (let i = 0; i < lin.length && !quien; i++) {
+    const m = sinAcentos(lin[i]).match(claves);
+    if (!m) continue;
+    const cand = (m[2] ? lin[i].slice(lin[i].length - m[2].length) : (lin[i + 1] || '')).trim();
+    if (/[a-záéíóúñ]{2,}/i.test(cand) && !/\$|\d{6,}|cbu|cvu|alias|cuit|cuil|banco|cuenta/i.test(cand)) quien = cand.replace(/[^\p{L}\s.'-]/gu, '').trim().slice(0, 40);
+  }
+  if (quien) quien = quien.toLowerCase().replace(/(^|\s)\p{L}/gu, x => x.toUpperCase());
+  const nota = quien ? (tipo === 'Ingreso' ? 'Transferencia de ' : 'Transferencia a ') + quien : 'Transferencia';
+  return {monto, tipo, nota};
+}
+
 function abrirForm(tipo, pre){
   pre = pre || {};
   const st = {tipo: pre.tipo || tipo, medio: pre.medio || LS.get('numa_medio', 'Efectivo'), cat: pre.categoria || null, moneda: pre.moneda || 'ARS', cuotas: 1,
@@ -2586,6 +2659,7 @@ function abrirForm(tipo, pre){
     <div class="seg big" id="fTipo"><button data-t="Gasto">Gasto</button><button data-t="Ingreso">Ingreso</button></div>
     <label class="amount">${CON_DOLARES ? '<button type="button" class="mon" id="fMon" data-mon="1" aria-label="Cambiar moneda">$</button>' : '<span class="mon" id="fMon" style="border-bottom:0">$</span>'}<input id="fMonto" inputmode="decimal" autocomplete="off" placeholder="0" enterkeyhint="done" aria-label="Monto"></label>
     <div class="hint" id="fHint">&nbsp;</div>
+    ${pre.editar ? '' : `<button type="button" class="comp" id="fComp">${ico('recibo')}<span>Cargar desde un comprobante</span></button><input type="file" id="fCompArch" accept="image/*" hidden>`}
     <div class="lbl2">Categoría</div><div class="chips" id="fCats"></div><input class="field" id="fCatOtra" placeholder="¿Qué es? Escribilo y queda como categoría nueva" maxlength="40" autocomplete="off" enterkeyhint="done" style="display:none;margin-top:8px">
     <div class="lbl2">Medio</div>
     <div class="seg big" id="fMedio">${MEDIOS_GASTO.map(([m, ic]) => `<button data-m="${m}">${ico(ic)} ${m}</button>`).join('')}</div>
@@ -2603,7 +2677,25 @@ function abrirForm(tipo, pre){
   const monto = $('#fMonto', s), fecha = $('#fFecha', s);
   fecha.value = toLocalInput(pre.fecha ? new Date(pre.fecha) : new Date());
   if (pre.nota) $('#fNota', s).value = pre.nota;
-  if (pre.editar && pre.monto) monto.value = String(pre.monto).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const bComp = $('#fComp', s);
+  if (bComp) {
+    const arch = $('#fCompArch', s), etq = bComp.querySelector('span');
+    const listo = () => { bComp.classList.remove('leyendo'); etq.textContent = 'Cargar desde un comprobante'; arch.value = ''; };
+    bComp.onclick = () => arch.click();
+    arch.onchange = async () => {
+      const f = arch.files && arch.files[0]; if (!f) return;
+      bComp.classList.add('leyendo'); etq.textContent = 'Leyendo el comprobante…';
+      try {
+        const r = leerComprobante(await textoDeImagen(f));
+        if (!r.monto) { listo(); toast('No encontré el monto. Probá con otra captura'); return; }
+        abrirForm(r.tipo, {monto: r.monto, nota: r.nota, medio: 'Transferencia'});
+        toast('Listo: elegí la categoría y guardá');
+      } catch (e) {
+        listo(); toast(navigator.onLine ? 'No pude leer la imagen. Probá de nuevo' : 'Para leer comprobantes necesitás internet');
+      }
+    };
+  }
+  if (pre.monto) monto.value = String(pre.monto).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const ancho = () => { monto.style.width = Math.max(1, (monto.value || '0').length * 0.62 + 0.3) + 'em'; };
 
   let tipoAnt = st.tipo;
