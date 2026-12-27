@@ -1100,7 +1100,54 @@ const ALIAS = {
 };
 const PALABRAS_INGRESO = /\b(cobre|cobro|cobramos|ingreso|ingresaron|ingrese|me pagaron|me pago|me depositaron|me transfirieron|me mandaron|entro|entraron|gane|vendi|sueldo|aguinaldo|reintegro|me devolvieron)\b/;
 
+/* Avisos del banco o billetera (mail o SMS que manda el atajo "Transferencia Numa"):
+   el texto trae otros números (saldo, CVU, comisión) y al final el atajo agrega la categoría y el medio elegidos. */
+function esAvisoBanco(texto){ return String(texto).length > 90 && /\$/.test(texto) && /(transf|enviaste|pagaste|recibiste|importe|monto|comprobante|operaci)/i.test(sinAcentos(texto)); }
+function interpretarAviso(texto, categorias){
+  const s = ' ' + sinAcentos(texto).toLowerCase().replace(/\s+/g, ' ') + ' ';
+  const out = {};
+  out.tipo = /(recibiste|te (transfirio|envio|mando)|ingreso de dinero|acreditamos|transferencia recibida|cobraste)/.test(s) ? 'Ingreso' : 'Gasto';
+  const re = /\$\s*-?\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/g;
+  let mm, mejor = null;
+  while ((mm = re.exec(s)) !== null) {
+    const n = parseMonto(mm[1]); if (!(n > 0)) continue;
+    const antes = s.slice(Math.max(0, mm.index - 40), mm.index);
+    let p = 0;
+    if (/(importe|monto|total|transferiste|enviaste|pagaste|recibiste|te (transfirio|envio))[^$]*$/.test(antes)) p += 3;
+    if (/(saldo|disponible|comision|costo|limite|tope|reintegro|cashback)[^$]*$/.test(antes)) p -= 5;
+    if (!mejor || p > mejor.p) mejor = {n, p};
+  }
+  if (mejor) out.monto = Math.round(mejor.n * 100) / 100;
+  out.moneda = 'ARS';
+  // categoría y medio: el atajo los pone al final, así que se buscan primero en las últimas palabras
+  const cola = ' ' + s.trim().split(' ').slice(-6).join(' ') + ' ';
+  out.medio = /\befectivo\b/.test(cola) ? 'Efectivo' : 'Transferencia';
+  const propias = categorias.filter(c => c.tipo === out.tipo);
+  const cat = propias.find(c => cola.includes(' ' + sinAcentos(c.nombre).toLowerCase() + ' '));
+  out.categoria = cat ? cat.nombre : (out.tipo === 'Gasto' ? 'Otros' : (propias.find(c => /otros/i.test(c.nombre)) || propias[0] || {nombre: 'Otros'}).nombre);
+  // nota corta: a quién (o de quién) fue la transferencia
+  const orig = String(texto).normalize('NFC'), low = sinAcentos(orig).toLowerCase();
+  const claves = out.tipo === 'Ingreso'
+    ? ['te transfirio ', 'te envio ', 'remitente: ', 'remitente ', 'origen: ', ' de ']
+    : ['transferiste a ', 'enviaste a ', 'pagaste a ', 'destinatario: ', 'destinatario ', 'beneficiario: ', 'beneficiario ', 'titular destino: ', 'titular destino ', 'a la cuenta de ', 'para: ', 'para ', ' a '];
+  let quien = '';
+  for (const k of claves) {
+    let i = low.indexOf(k);
+    while (i >= 0 && !quien) {
+      const m = orig.slice(i + k.length).match(/^\s*:?\s*([A-ZÁÉÍÓÚÑ][\p{L}']+(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}']+){0,3})/u);
+      if (m) quien = m[1];
+      i = low.indexOf(k, i + 1);
+    }
+    if (quien) break;
+  }
+  quien = quien.split(/\s+/).filter(w => !propias.some(c => sinAcentos(c.nombre).toLowerCase().split(' ').includes(sinAcentos(w).toLowerCase())))
+    .filter(w => !/^(Transferencia|Efectivo|CVU|CBU|Alias|CUIT|CUIL|Banco|Mercado|Pago|Hola|Ya|Si)$/i.test(w)).join(' ');
+  if (quien) quien = quien.toLowerCase().replace(/(^|\s)\p{L}/gu, x => x.toUpperCase());
+  out.nota = (quien ? (out.tipo === 'Ingreso' ? 'Transferencia de ' : 'Transferencia a ') + quien : 'Transferencia').slice(0, 120);
+  return out;
+}
 function interpretarFrase(texto, categorias){
+  if (esAvisoBanco(texto)) return interpretarAviso(texto, categorias);
   const s = ' ' + sinAcentos(texto).toLowerCase().replace(/\s+/g, ' ') + ' ';
   const out = {};
   out.tipo = /^\s*\+/.test(texto) || PALABRAS_INGRESO.test(s) ? 'Ingreso' : 'Gasto';
@@ -1433,7 +1480,7 @@ async function sincronizar(manual){
       ent.data.forEach(e => {
         const r = interpretarFrase(e.texto, cats());
         if (r.medio === 'Tarjeta') r.tarjeta = tarjetaPorTexto(e.texto);
-        if (r.monto > 0) nuevos.push({id: e.id, fecha: e.fecha, tipo: r.tipo, monto: r.monto, moneda: r.moneda, tarjeta: r.tarjeta || null, categoria: r.categoria, medio: r.medio, nota: e.texto, origen: 'Atajo'});
+        if (r.monto > 0) nuevos.push({id: e.id, fecha: e.fecha, tipo: r.tipo, monto: r.monto, moneda: r.moneda, tarjeta: r.tarjeta || null, categoria: r.categoria, medio: r.medio, nota: r.nota || e.texto, origen: 'Atajo'});
         else sinMonto.push({id: e.id, texto: e.texto, fecha: e.fecha});
       });
       if (nuevos.length) {
