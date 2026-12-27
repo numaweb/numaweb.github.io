@@ -802,6 +802,20 @@ body:has(.auth){background:var(--k-auth)}
 #main .chart .mb.sel .bar{fill:url(#gBar)}
 #main .chart .mb.sel .ml{fill:var(--k-hero-lbl);font-weight:700}
 
+.apasos{display:flex;align-items:center;gap:6px;margin:0 0 10px}
+.apasos .ap{width:22px;height:5px;border-radius:3px;background:var(--line)}
+.apasos .ap.on{background:var(--brand)}
+.apasos span{margin-left:6px;font-size:12px;color:var(--muted);font-weight:600}
+.aopc{display:flex;flex-direction:column;gap:10px;margin:14px 0 8px}
+.aopc button{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;cursor:pointer}
+.aopc button .i{grid-row:1/3;width:26px;height:26px;color:var(--brand)}
+.aopc button b{font-size:16px}
+.aopc button small{color:var(--muted);font-size:13px}
+.aopc button:active{transform:scale(.98)}
+.mock span .i{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.kbd{font-family:ui-monospace,Menlo,monospace;background:var(--card2);padding:1px 6px;border-radius:6px}
+.aok{width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--ing);color:#fff;display:grid;place-items:center}
+.aok .i{width:34px;height:34px}
 </style>
 <style>#splash{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
 #splash img{width:24vw;max-width:110px;height:auto;animation:splIn .5s ease both}
@@ -868,6 +882,11 @@ const MEDIOS_GASTO = MEDIOS.concat([['Tarjeta','tarjeta']]);   // la tarjeta de 
 /* Íconos de línea (24x24, trazo). Las categorías se dibujan con su color propio. */
 const ICONS = {
   carrito:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  ayuda:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  reloj:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
   cubiertos:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
   colectivo:'<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
   alcancia:'<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>',
@@ -3151,23 +3170,55 @@ const ATAJOS_ICLOUD = {
   'Transferencia Numa': 'https://www.icloud.com/shortcuts/85a8e1019d554a078654b13e50fd8bf0',   // atajo que lee el monto de un mail o SMS del banco (pegar acá el link de iCloud)
 };
 /* Transferencias automáticas: el iPhone mira los mails o SMS del banco y abre "Transferencia Numa" con el monto ya puesto */
-function abrirAutoTransf(){
-  const hay = !!ATAJOS_ICLOUD['Transferencia Numa'];
-  abrirSheet(`
-    <h2>Transferencias automáticas</h2>
-    <p class="msg" style="color:var(--muted);margin-top:-4px">Transferís desde tu banco o billetera y Numa te salta sola con el monto puesto: solo tocás qué fue.</p>
-    <div class="guia">
-      <div class="gp"><i>1</i><div><b>Revisá que tu banco te avise</b><small>En la app de tu banco o billetera, activá los avisos de transferencias por <b>mail</b> o <b>SMS</b>. Si solo te avisa con notificaciones de la app, no se puede: el iPhone no deja leerlas.</small></div></div>
-      <div class="gp"><i>2</i><div><b>Instalá el atajo</b><small>Tocá el botón de abajo y después <b>Agregar atajo</b>.</small></div></div>
-      <div class="gp"><i>3</i><div><b>Creá la automatización</b><small>Abrí <b>Atajos</b> › <b>Automatización</b> › <b>+</b>.<br>
-        <b>Si te avisa por mail:</b> elegí <b>Correo</b>, en <b>Asunto contiene</b> escribí <b>transfer</b>.<br>
-        <b>Si te avisa por SMS:</b> elegí <b>Mensaje</b>, en <b>El mensaje contiene</b> escribí <b>transfer</b>.<br>
-        Marcá <b>Ejecutar de inmediato</b>, tocá <b>Siguiente</b> y elegí el atajo <b>Transferencia Numa</b>.</small></div></div>
-      <div class="gp"><i>4</i><div><b>Listo</b><small>La próxima vez que transfieras, te aparece el monto y elegís la categoría. Se carga como Transferencia.</small></div></div>
-    </div>
-    <p class="msg" style="color:var(--muted);font-size:12.5px">Para los avisos por mail, la cuenta tiene que estar en la app <b>Mail</b> del iPhone (con la app de Gmail no funciona).</p>
-    ${hay ? '<button class="primary" data-act="atajo" data-f="Transferencia Numa.shortcut">Instalar “Transferencia Numa”</button>'
-          : '<button class="primary" data-act="autotpronto">Instalar “Transferencia Numa”</button>'}`);
+function abrirAutoTransf(paso, via){
+  paso = paso || 1; via = via || LS.get('numa_autot_via', '');
+  const link = ATAJOS_ICLOUD['Transferencia Numa'];
+  const puntos = [1, 2, 3].map(n => `<i class="ap ${n <= paso ? 'on' : ''}"></i>`).join('');
+  const cab = `<div class="apasos">${puntos}<span>Paso ${Math.min(paso, 3)} de 3</span></div>`;
+  let html = '';
+  if (paso === 1) {
+    html = `${cab}<h2>¿Cómo te avisa tu banco cuando transferís?</h2>
+      <p class="msg" style="color:var(--muted);margin-top:-4px">Así Numa te salta sola con el monto puesto: vos solo tocás qué fue.</p>
+      <div class="aopc">
+        <button data-act="autotvia" data-v="mail">${ico('mail')}<b>Por mail</b><small>Me llega un correo</small></button>
+        <button data-act="autotvia" data-v="sms">${ico('chat')}<b>Por SMS</b><small>Me llega un mensaje de texto</small></button>
+        <button data-act="autotvia" data-v="ambos">${ico('ayuda')}<b>No sé</b><small>Lo dejamos listo para los dos</small></button>
+      </div>
+      <p class="msg" style="color:var(--muted);font-size:12.5px">Si tu banco solo te avisa con notificaciones de su app, esto no funciona: el iPhone no deja leerlas. En ese caso podés activar los avisos por mail o SMS en la app del banco.</p>`;
+  } else if (paso === 2) {
+    html = `${cab}<h2>Agregá el atajo</h2>
+      <p class="msg" style="color:var(--muted);margin-top:-4px">Un toque y listo. Se hace una sola vez.</p>
+      <div class="guia"><div class="gp"><i>1</i><div><b>Tocá el botón azul</b><small>Se abre Atajos.</small></div></div>
+        <div class="gp"><i>2</i><div><b>Tocá “Agregar atajo”</b><small>Y volvé a Numa.</small>
+          <div class="mock"><span>Transferencia Numa</span><em>Agregar atajo</em></div></div></div></div>
+      ${D.perfil?.clave_atajo ? '' : '<p class="msg" style="color:var(--muted);font-size:12.5px">Antes conectá tus atajos de Ingreso y Gasto desde Ajustes (si todavía no lo hiciste).</p>'}
+      <a class="primary" style="display:grid;place-items:center;text-decoration:none" href="${link || '#'}" ${link ? '' : 'data-act="autotpronto"'}>Agregar atajo</a>
+      <button class="ghost" data-act="autotpaso" data-p="3">Ya lo agregué · Siguiente</button>`;
+  } else if (paso === 3) {
+    const tipos = via === 'sms' ? [['Mensaje', 'El mensaje contiene']] : via === 'mail' ? [['Correo', 'Asunto contiene']] : [['Correo', 'Asunto contiene'], ['Mensaje', 'El mensaje contiene']];
+    const una = (t, campo, n) => `
+      <div class="gp"><i>1</i><div><b>Abrí Atajos y tocá “Automatización”</b><small>Es la pestaña de abajo. Después tocá <b>+</b> (arriba a la derecha).</small>
+        <div class="mock"><span>${ico('reloj')} Automatización</span><em>+</em></div></div></div>
+      <div class="gp"><i>2</i><div><b>Elegí “${t}”</b><small>Bajá en la lista hasta encontrarlo.</small>
+        <div class="mock"><span>${ico(t === 'Correo' ? 'mail' : 'chat')} ${t}</span><em>›</em></div></div></div>
+      <div class="gp"><i>3</i><div><b>En “${campo}” escribí <span class="kbd">transfer</span></b><small>Marcá <b>Ejecutar de inmediato</b> y tocá <b>Siguiente</b>.</small>
+        <div class="mock col"><span>${campo}: <span class="fld">transfer</span></span><span>Ejecutar de inmediato ✓</span></div></div></div>
+      <div class="gp"><i>4</i><div><b>Elegí “Transferencia Numa”</b><small>Y tocá <b>Listo</b>. ${n ? '' : ''}</small>
+        <div class="mock"><span>Transferencia Numa</span><em>Listo</em></div></div></div>`;
+    html = `${cab}<h2>Creá la automatización</h2>
+      <p class="msg" style="color:var(--muted);margin-top:-4px">Es lo que hace que Numa salte sola. ${tipos.length > 1 ? 'Hacelo <b>dos veces</b>: una con Correo y otra con Mensaje.' : 'Se hace una sola vez.'}</p>
+      ${tipos.map(([t, c], k) => `${tipos.length > 1 ? `<div class="lbl2">${k + 1}ª vez: ${t}</div>` : ''}<div class="guia">${una(t, c, k)}</div>`).join('')}
+      ${via !== 'sms' ? '<p class="msg" style="color:var(--muted);font-size:12.5px">Para mails: tu cuenta tiene que estar en la app <b>Mail</b> del iPhone (si usás Gmail, agregala en Ajustes › Apps › Mail › Cuentas). Podés seguir usando Gmail igual.</p>' : ''}
+      <a class="primary" style="display:grid;place-items:center;text-decoration:none" href="shortcuts://">Abrir Atajos</a>
+      <button class="ghost" data-act="autotpaso" data-p="4">Ya está · Terminar</button>`;
+  } else {
+    html = `<div style="text-align:center;padding:10px 0 4px"><div class="aok">${ico('check')}</div>
+      <h2 style="margin-top:12px">¡Listo!</h2>
+      <p class="msg" style="color:var(--muted)">La próxima vez que transfieras, te aparece la lista de categorías. Tocás una y Numa lo anota con el monto y a quién se lo mandaste.</p>
+      <p class="msg" style="color:var(--muted);font-size:12.5px">Para probar, transferite $1 a vos mismo.</p></div>
+      <button class="primary" data-act="cerrar">Entendido</button>`;
+  }
+  abrirSheet(html);
 }
 function instalarAtajo(archivo){
   const k = D.perfil?.clave_atajo;
@@ -3260,7 +3311,9 @@ document.addEventListener('click', e => {
   else if (a === 'salirdemo') { LS.del('numa_demo'); salirDemo(); authVista = 'registro'; render(); }
   else if (a === 'salir') { cerrarSheet(); sb.auth.signOut(); }
   else if (a === 'atajo') instalarAtajo(b.dataset.f);
-  else if (a === 'autotransf') abrirAutoTransf();
+  else if (a === 'autotransf') abrirAutoTransf(1);
+  else if (a === 'autotvia') { LS.set('numa_autot_via', b.dataset.v); abrirAutoTransf(2, b.dataset.v); }
+  else if (a === 'autotpaso') abrirAutoTransf(Number(b.dataset.p));
   else if (a === 'autotpronto') toast('Muy pronto: el atajo se está terminando');
   else if (a === 'atajogo') descargarAtajo(b.dataset.f);
   else if (a === 'conectar') conectarAtajos(b.dataset.n);
